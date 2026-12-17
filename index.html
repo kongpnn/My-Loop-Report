@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Loop Measurement Report</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --bg:#eef1f6;
+  --paper:#ffffff;
+  --ink:#1b2430;
+  --muted:#6b7a8d;
+  --line:#c9d2de;
+  --line-strong:#8c9bb0;
+  --accent:#2f6df6;
+  --accent-soft:#e8efff;
+  --ok:#17a673;
+  --warn:#e2a03f;
+  --shadow:0 10px 30px rgba(20,35,60,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  padding:18px 12px 120px;
+}
+
+/* ---------- toolbar ---------- */
+.toolbar{
+  max-width:210mm;margin:0 auto 14px;
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+}
+.toolbar .spacer{flex:1}
+.btn{
+  font:inherit;font-weight:600;font-size:14px;
+  border:1px solid transparent;border-radius:12px;
+  padding:11px 16px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;
+  transition:transform .08s ease, box-shadow .15s ease, background .15s ease;
+}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(47,109,246,.3)}
+.btn-ghost{background:#fff;color:var(--ink);border-color:var(--line);box-shadow:0 2px 6px rgba(20,35,60,.06)}
+.btn-ok{background:var(--ok);color:#fff;box-shadow:0 4px 14px rgba(23,166,115,.3)}
+
+/* ---------- A4 paper ---------- */
+.paper{
+  width:210mm;max-width:100%;min-height:297mm;
+  margin:0 auto;background:var(--paper);
+  padding:14mm 12mm;
+  box-shadow:var(--shadow);border-radius:4px;
+}
+.sheet-head{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  border-bottom:2.5px solid var(--ink);padding-bottom:8px;margin-bottom:14px;gap:12px;
+}
+.sheet-head h1{font-size:20px;margin:0;letter-spacing:-.3px}
+.sheet-head .sub{font-size:11px;color:var(--muted);font-weight:500}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid var(--line-strong);padding:0;vertical-align:middle}
+th{background:#f3f6fb;font-weight:600;font-size:12px;padding:7px 8px;text-align:left}
+
+#meta th{width:30mm}
+#meta td{padding:0}
+
+/* cells */
+.cell{
+  position:relative;min-height:34px;display:flex;align-items:center;
+  padding:4px 8px;cursor:pointer;gap:6px;
+}
+.cell:hover{background:var(--accent-soft)}
+.cell .val{flex:1;font-variant-numeric:tabular-nums}
+.cell.num .val{text-align:right}
+.cell .ph{color:#aab6c6;font-weight:400}
+.cell .unit{font-size:11px;color:var(--muted);font-weight:600;min-width:26px;text-align:left}
+.cell .clip{
+  font-size:10px;color:var(--ok);font-weight:700;
+  background:#e4f7ef;border-radius:5px;padding:1px 5px;
+}
+.cell input{
+  width:100%;border:0;outline:0;background:transparent;
+  font:inherit;color:inherit;padding:0;
+}
+.cell.num input{text-align:right}
+
+#loops th:nth-child(1),#loops td:nth-child(1){width:22mm}
+#loops th:nth-child(2),#loops td:nth-child(2),
+#loops th:nth-child(3),#loops td:nth-child(3){width:48mm}
+#loops tbody tr:nth-child(even) td{background:#fafbfd}
+#loops tbody tr:nth-child(even) .cell:hover{background:var(--accent-soft)}
+
+/* attachments list on page 1 */
+.attach-note{margin-top:10px;font-size:11px;color:var(--muted)}
+.attach-note b{color:var(--ink)}
+
+/* ---------- gallery (screen only) ---------- */
+.gallery{max-width:210mm;margin:18px auto 0}
+.gallery h2{font-size:14px;margin:0 0 10px;color:var(--muted);font-weight:600}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.thumb{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(20,35,60,.1);position:relative}
+.thumb img{width:100%;height:92px;object-fit:cover;display:block}
+.thumb .nm{font-size:10px;padding:6px 8px;color:var(--muted);word-break:break-all}
+.thumb .x{position:absolute;top:5px;right:5px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:13px;line-height:1}
+
+/* ---------- modal ---------- */
+.ov{position:fixed;inset:0;background:rgba(14,22,36,.55);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+.ov.on{display:flex}
+.sheetm{
+  background:#fff;width:100%;max-width:460px;border-radius:20px 20px 0 0;
+  padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));
+  animation:up .2s ease;max-height:88vh;overflow:auto;
+}
+@keyframes up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+.sheetm h3{margin:0 0 2px;font-size:17px}
+.sheetm .sh{margin:0 0 14px;font-size:12px;color:var(--muted)}
+.opt{
+  width:100%;text-align:left;font:inherit;font-weight:600;
+  border:1px solid var(--line);background:#fff;border-radius:14px;
+  padding:14px 16px;margin-bottom:9px;cursor:pointer;display:flex;align-items:center;gap:12px;
+}
+.opt:active{background:#f3f6fb}
+.opt .ic{font-size:20px}
+.opt small{display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:2px}
+.manual{display:flex;gap:8px;margin-bottom:10px}
+.manual input,.manual select{
+  font:inherit;padding:13px 14px;border:1px solid var(--line);border-radius:12px;outline:0;
+}
+.manual input{flex:1;min-width:0}
+.manual input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+
+.scanbox{text-align:center;padding:6px 0 2px}
+.scanbox img{max-width:100%;max-height:200px;border-radius:12px;margin-bottom:10px}
+.bar{height:6px;background:#e7ecf4;border-radius:99px;overflow:hidden;margin:10px 0}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.status{font-size:12px;color:var(--muted);margin-bottom:10px}
+.cands{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
+.cand{
+  font:inherit;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;
+  border:2px solid var(--accent);color:var(--accent);background:var(--accent-soft);
+  border-radius:12px;padding:10px 16px;cursor:pointer;
+}
+.raw{font-size:11px;color:var(--muted);background:#f3f6fb;border-radius:10px;padding:8px 10px;white-space:pre-wrap;text-align:left;max-height:90px;overflow:auto}
+
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+  background:#1b2430;color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;font-weight:500;
+  opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90vw;text-align:center;
+}
+.toast.on{opacity:1;transform:translateX(-50%)}
+
+@media (max-width:760px){
+  body{padding:12px 8px 110px}
+  .paper{width:100%;min-height:auto;padding:16px 12px}
+  table{font-size:12px}
+  .toolbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0;margin-bottom:8px}
+}
+@media print{
+  body{background:#fff;padding:0}
+  .toolbar,.gallery,.ov,.toast{display:none!important}
+  .paper{box-shadow:none;width:auto;padding:0;border-radius:0}
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button class="btn btn-ghost" id="addRow">+ Add row</button>
+  <button class="btn btn-ghost" id="clearAll">Clear</button>
+  <span class="spacer"></span>
+  <button class="btn btn-primary" id="savePng">Save Preview (PNG)</button>
+  <button class="btn btn-ok" id="savePdf">Export Full PDF</button>
+</div>
+
+<div class="paper" id="paper">
+  <div class="sheet-head">
+    <h1>Loop Measurement Report</h1>
+    <div class="sub" id="stamp"></div>
+  </div>
+
+  <table id="meta">
+    <tr>
+      <th>Location</th>
+      <td><div class="cell" data-field="Location" data-type="text"><span class="val ph">tap to fill</span></div></td>
+    </tr>
+    <tr>
+      <th>Date</th>
+      <td><div class="cell" data-field="Date" data-type="date"><span class="val ph">tap to fill</span></div></td>
+    </tr>
+    <tr>
+      <th>Notes</th>
+      <td><div class="cell" data-field="Notes" data-type="text"><span class="val ph">tap to fill</span></div></td>
+    </tr>
+  </table>
+
+  <div style="height:10px"></div>
+
+  <table id="loops">
+    <thead>
+      <tr>
+        <th>Loop</th>
+        <th style="text-align:right">Loop resistance (Ω)</th>
+        <th style="text-align:right">Loop inductance (µH)</th>
+        <th style="text-align:right">Cable insulation</th>
+      </tr>
+    </thead>
+    <tbody id="loopBody"></tbody>
+  </table>
+
+  <div class="attach-note" id="attachNote"></div>
+</div>
+
+<div class="gallery" id="gallery" style="display:none">
+  <h2>Attached photos</h2>
+  <div class="thumbs" id="thumbs"></div>
+</div>
+
+<!-- modal -->
+<div class="ov" id="ov">
+  <div class="sheetm" id="sheetm"></div>
+</div>
+
+<input type="file" id="camIn" accept="image/*" capture="environment" style="display:none">
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- state ---------------- */
+const ROWS = 14;
+const data = {};          // field -> {value, unit}
+const photos = {};        // field -> {name, dataUrl}
+let active = null;        // current field element
+
+const $ = s => document.querySelector(s);
+const UNITS = ['Ω','kΩ','MΩ','GΩ'];
+
+/* ---------------- build table ---------------- */
+function buildRows(n){
+  const tb = $('#loopBody');
+  for(let i=0;i<n;i++){
+    const idx = tb.children.length + 1;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><div class="cell" data-field="Loop ${idx}" data-type="text"><span class="val ph">—</span></div></td>
+      <td><div class="cell num" data-field="Resistance ${idx}" data-type="num" data-suffix="Ω"><span class="val ph">—</span></div></td>
+      <td><div class="cell num" data-field="Inductance ${idx}" data-type="num" data-suffix="µH"><span class="val ph">—</span></div></td>
+      <td><div class="cell num" data-field="Insulation ${idx}" data-type="unit"><span class="val ph">—</span><span class="unit"></span></div></td>`;
+    tb.appendChild(tr);
+  }
+}
+buildRows(ROWS);
+
+/* today's date */
+const today = new Date();
+const iso = today.toISOString().slice(0,10);
+setVal('Date', iso);
+$('#stamp').textContent = 'Generated ' + iso;
+
+/* ---------------- render ---------------- */
+function cellOf(field){ return document.querySelector(`.cell[data-field="${CSS.escape(field)}"]`); }
+
+function setVal(field, value, unit){
+  const c = cellOf(field); if(!c) return;
+  data[field] = {value: value ?? '', unit: unit ?? (data[field]||{}).unit ?? ''};
+  render(c);
+}
+function render(c){
+  const f = c.dataset.field, d = data[f] || {value:'',unit:''};
+  const v = c.querySelector('.val');
+  if(d.value === '' || d.value == null){
+    v.textContent = c.closest('#meta') ? 'tap to fill' : '—';
+    v.classList.add('ph');
+  } else {
+    let t = d.value;
+    if(c.dataset.suffix && t !== '') t = t + ' ' + c.dataset.suffix;
+    v.textContent = t;
+    v.classList.remove('ph');
+  }
+  const u = c.querySelector('.unit');
+  if(u) u.textContent = d.unit || '';
+  // photo clip
+  let clip = c.querySelector('.clip');
+  if(photos[f]){
+    if(!clip){ clip = document.createElement('span'); clip.className='clip'; c.appendChild(clip); }
+    clip.textContent = '📎';
+  } else if(clip) clip.remove();
+  renderAttachNote();
+}
+
+function renderAttachNote(){
+  const keys = Object.keys(photos);
+  const el = $('#attachNote');
+  if(!keys.length){ el.textContent = ''; $('#gallery').style.display='none'; return; }
+  el.innerHTML = '<b>Attachments:</b> ' + keys.map(k=>photos[k].name).join(' · ');
+  $('#gallery').style.display='';
+  const t = $('#thumbs'); t.innerHTML='';
+  keys.forEach(k=>{
+    const d = document.createElement('div'); d.className='thumb';
+    d.innerHTML = `<img src="${photos[k].dataUrl}" alt=""><div class="nm">${photos[k].name}</div>
+                   <button class="x" data-k="${k}">×</button>`;
+    t.appendChild(d);
+  });
+  t.querySelectorAll('.x').forEach(b=>b.onclick=()=>{ delete photos[b.dataset.k]; render(cellOf(b.dataset.k)); });
+}
+
+/* ---------------- modal ---------------- */
+function openModal(html){ $('#sheetm').innerHTML = html; $('#ov').classList.add('on'); }
+function closeModal(){ $('#ov').classList.remove('on'); }
+$('#ov').addEventListener('click', e=>{ if(e.target.id==='ov') closeModal(); });
+
+document.addEventListener('click', e=>{
+  const c = e.target.closest('.cell');
+  if(!c) return;
+  active = c;
+  const f = c.dataset.field, type = c.dataset.type;
+  if(type === 'date'){ promptDate(f); return; }
+  if(type === 'text'){ promptType(f); return; }
+  promptChoice(f, type);
+});
+
+function promptChoice(field, type){
+  openModal(`
+    <h3>${field}</h3>
+    <p class="sh">Choose how to fill this cell</p>
+    <button class="opt" id="oScan"><span class="ic">📷</span><span>Scan with camera<small>Take a photo of the meter, read the number</small></span></button>
+    <button class="opt" id="oType"><span class="ic">⌨️</span><span>Type manually<small>Enter the value yourself</small></span></button>
+    <button class="opt" id="oClear"><span class="ic">🗑️</span><span>Clear cell<small>Remove value and photo</small></span></button>
+  `);
+  $('#oScan').onclick = ()=> startScan(field, type);
+  $('#oType').onclick = ()=> promptType(field, type);
+  $('#oClear').onclick = ()=>{ setVal(field,''); delete photos[field]; render(cellOf(field)); closeModal(); };
+}
+
+function promptType(field, type){
+  const cur = (data[field]||{}).value || '';
+  const curU = (data[field]||{}).unit || 'MΩ';
+  const unitSel = type==='unit'
+    ? `<select id="mu">${UNITS.map(u=>`<option ${u===curU?'selected':''}>${u}</option>`).join('')}</select>` : '';
+  openModal(`
+    <h3>${field}</h3>
+    <p class="sh">Enter the value</p>
+    <div class="manual">
+      <input id="mv" value="${String(cur).replace(/"/g,'&quot;')}" inputmode="${type==='text'?'text':'decimal'}" placeholder="value" autofocus>
+      ${unitSel}
+    </div>
+    <button class="opt" id="mok" style="justify-content:center;background:var(--accent);color:#fff;border-color:var(--accent)">Save</button>
+  `);
+  const inp = $('#mv'); inp.focus(); inp.select();
+  const ok = ()=>{ setVal(field, inp.value.trim(), $('#mu')?$('#mu').value:undefined); closeModal(); };
+  $('#mok').onclick = ok;
+  inp.onkeydown = e=>{ if(e.key==='Enter') ok(); };
+}
+
+function promptDate(field){
+  const cur = (data[field]||{}).value || iso;
+  openModal(`
+    <h3>${field}</h3>
+    <p class="sh">Pick the measurement date</p>
+    <div class="manual"><input type="date" id="mv" value="${cur}"></div>
+    <button class="opt" id="mok" style="justify-content:center;background:var(--accent);color:#fff;border-color:var(--accent)">Save</button>
+  `);
+  $('#mok').onclick = ()=>{ setVal(field, $('#mv').value); closeModal(); };
+}
+
+/* ---------------- camera + OCR ---------------- */
+let pendingField = null, pendingType = null;
+
+function startScan(field, type){
+  pendingField = field; pendingType = type;
+  $('#camIn').value = '';
+  $('#camIn').click();
+}
+
+$('#camIn').addEventListener('change', async e=>{
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const dataUrl = await downscale(file, 1600);
+  runOcr(pendingField, pendingType, dataUrl);
+});
+
+function downscale(file, max){
+  return new Promise(res=>{
+    const r = new FileReader();
+    r.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const s = Math.min(1, max/Math.max(img.width,img.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(img.width*s); cv.height = Math.round(img.height*s);
+        cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+        res(cv.toDataURL('image/jpeg',0.85));
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+/* boost contrast so a meter LCD reads better */
+function prep(dataUrl){
+  return new Promise(res=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const cv = document.createElement('canvas');
+      cv.width = img.width; cv.height = img.height;
+      const ctx = cv.getContext('2d');
+      ctx.drawImage(img,0,0);
+      const d = ctx.getImageData(0,0,cv.width,cv.height), p = d.data;
+      let sum=0;
+      for(let i=0;i<p.length;i+=4){ const g=(p[i]*.3+p[i+1]*.59+p[i+2]*.11); p[i]=p[i+1]=p[i+2]=g; sum+=g; }
+      const mean = sum/(p.length/4);
+      for(let i=0;i<p.length;i+=4){
+        const v = p[i] > mean*0.92 ? 255 : 0;
+        p[i]=p[i+1]=p[i+2]=v;
+      }
+      ctx.putImageData(d,0,0);
+      res(cv.toDataURL('image/png'));
+    };
+    img.src = dataUrl;
+  });
+}
+
+async function runOcr(field, type, dataUrl){
+  openModal(`
+    <h3>${field}</h3>
+    <p class="sh">Reading the number from the photo…</p>
+    <div class="scanbox">
+      <img src="${dataUrl}" alt="">
+      <div class="bar"><i id="pb"></i></div>
+      <div class="status" id="st">starting OCR…</div>
+    </div>
+  `);
+  let result = '';
+  try{
+    const prepped = await prep(dataUrl);
+    const out = await Tesseract.recognize(prepped, 'eng', {
+      logger: m=>{
+        if(m.status && $('#st')) $('#st').textContent = m.status;
+        if(m.progress != null && $('#pb')) $('#pb').style.width = Math.round(m.progress*100)+'%';
+      },
+      tessedit_char_whitelist: '0123456789.,kKmMΩµuHVAOohmGg '
+    });
+    result = (out.data.text||'').trim();
+  }catch(err){
+    result = '';
+  }
+  showCandidates(field, type, dataUrl, result);
+}
+
+function showCandidates(field, type, dataUrl, raw){
+  const nums = (raw.match(/\d+(?:[.,]\d+)?/g) || [])
+                .map(s=>s.replace(',','.'))
+                .filter((v,i,a)=>a.indexOf(v)===i)
+                .slice(0,6);
+  const unitGuess = /g\s*ω|gohm/i.test(raw) ? 'GΩ'
+                  : /m\s*ω|mohm|meg/i.test(raw) ? 'MΩ'
+                  : /k\s*ω|kohm/i.test(raw) ? 'kΩ' : 'MΩ';
+  const unitSel = type==='unit'
+    ? `<div class="manual" style="justify-content:center">
+         <select id="mu">${UNITS.map(u=>`<option ${u===unitGuess?'selected':''}>${u}</option>`).join('')}</select>
+       </div>` : '';
+
+  openModal(`
+    <h3>${field}</h3>
+    <p class="sh">${nums.length ? 'Tap the value you want' : 'Nothing readable found — type it instead'}</p>
+    <div class="scanbox">
+      <img src="${dataUrl}" alt="">
+      ${unitSel}
+      <div class="cands">${nums.map(n=>`<button class="cand" data-v="${n}">${n}</button>`).join('')}</div>
+      <div class="manual"><input id="mv" inputmode="decimal" placeholder="or type the value" value="${nums[0]||''}"></div>
+      <button class="opt" id="mok" style="justify-content:center;background:var(--accent);color:#fff;border-color:var(--accent)">Save value + attach photo</button>
+      ${raw ? `<div class="raw">OCR text: ${raw.replace(/</g,'&lt;').slice(0,200)}</div>` : ''}
+    </div>
+  `);
+
+  const commit = v=>{
+    setVal(field, v, $('#mu')?$('#mu').value:undefined);
+    const safe = field.replace(/[^A-Za-z0-9]+/g,'_');
+    photos[field] = { name: `${safe}_${v||'photo'}.jpg`, dataUrl };
+    render(cellOf(field));
+    closeModal();
+    toast(`Saved ${v} — photo attached as ${photos[field].name}`);
+  };
+  document.querySelectorAll('.cand').forEach(b=> b.onclick = ()=> commit(b.dataset.v));
+  $('#mok').onclick = ()=> commit($('#mv').value.trim());
+}
+
+/* ---------------- toast ---------------- */
+let tt;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(tt); tt = setTimeout(()=>t.classList.remove('on'), 2600);
+}
+
+/* ---------------- toolbar ---------------- */
+$('#addRow').onclick = ()=>{ buildRows(1); toast('Row added'); };
+$('#clearAll').onclick = ()=>{
+  if(!confirm('Clear all values and photos?')) return;
+  Object.keys(data).forEach(k=>{ if(k!=='Date') data[k]={value:'',unit:''}; });
+  Object.keys(photos).forEach(k=>delete photos[k]);
+  document.querySelectorAll('.cell').forEach(render);
+  toast('Cleared');
+};
+
+function fileStem(){
+  const loc = ((data['Location']||{}).value||'Report').replace(/[^A-Za-z0-9]+/g,'_');
+  const dt = (data['Date']||{}).value || iso;
+  return `${loc}_${dt}`;
+}
+
+async function snapPaper(){
+  return html2canvas($('#paper'), {scale:2, backgroundColor:'#ffffff', useCORS:true});
+}
+
+$('#savePng').onclick = async ()=>{
+  toast('Rendering preview…');
+  const cv = await snapPaper();
+  const a = document.createElement('a');
+  a.download = fileStem()+'_preview.png';
+  a.href = cv.toDataURL('image/png');
+  a.click();
+  toast('Preview PNG saved');
+};
+
+$('#savePdf').onclick = async ()=>{
+  toast('Building PDF…');
+  const {jsPDF} = window.jspdf;
+  const pdf = new jsPDF({unit:'mm', format:'a4'});
+  const W = 210, H = 297, M = 8;
+
+  const cv = await snapPaper();
+  const w = W, h = cv.height * (W/cv.width);
+  pdf.addImage(cv.toDataURL('image/jpeg',0.92), 'JPEG', 0, 0, w, Math.min(h,H));
+
+  const keys = Object.keys(photos);
+  for(const k of keys){
+    pdf.addPage();
+    pdf.setFontSize(11);
+    pdf.text(`${k}  —  ${photos[k].name}`, M, M+4);
+    const dim = await imgSize(photos[k].dataUrl);
+    const maxW = W-2*M, maxH = H-2*M-10;
+    const s = Math.min(maxW/dim.w, maxH/dim.h);
+    pdf.addImage(photos[k].dataUrl, 'JPEG', M, M+10, dim.w*s, dim.h*s);
+  }
+  pdf.save(fileStem()+'_report.pdf');
+  toast(`PDF saved (${1+keys.length} page${keys.length?'s':''})`);
+};
+
+function imgSize(src){
+  return new Promise(res=>{ const i=new Image(); i.onload=()=>res({w:i.width,h:i.height}); i.src=src; });
+}
+
+/* initial paint */
+document.querySelectorAll('.cell').forEach(render);
+</script>
+</body>
+</html>
