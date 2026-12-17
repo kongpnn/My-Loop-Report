@@ -12,231 +12,151 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root{
-  --bg:#eef0f4;
-  --card:#ffffff;
-  --ink:#10151c;
-  --muted:#7b8696;
-  --line:#dfe4ec;
-  --blue:#2f76f6;
-  --blue-d:#1f5fd8;
-  --green:#12a07a;
-  --sun:#f0f2f6;
+  --bg:#eef0f4; --card:#fff; --ink:#10151c; --muted:#7b8696; --line:#dfe4ec;
+  --blue:#2f76f6; --green:#12a07a; --sun:#f1f3f7;
   --sh-out:6px 6px 14px rgba(160,170,190,.42), -6px -6px 14px rgba(255,255,255,.95);
   --sh-in:inset 3px 3px 7px rgba(160,170,190,.45), inset -3px -3px 7px rgba(255,255,255,.95);
-  --r:18px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;height:100%}
-body{
-  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-  background:var(--bg);color:var(--ink);
-  -webkit-font-smoothing:antialiased;
-  padding-top:env(safe-area-inset-top,0px);
-}
+html,body{margin:0;padding:0}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--ink);
+     -webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top,0px)}
 button{font:inherit;color:inherit}
 
-/* ===== app bar ===== */
-.bar{
-  position:sticky;top:0;z-index:30;background:var(--bg);
-  padding:14px max(16px,env(safe-area-inset-left,0px)) 10px max(16px,env(safe-area-inset-right,0px));
-  display:flex;align-items:center;gap:12px;
-}
-.bar h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.4px;flex:1;min-width:0}
-.bar .sub{font-size:12px;color:var(--muted);font-weight:500;margin-top:1px}
-.back{
-  width:38px;height:38px;border:0;border-radius:12px;background:var(--sun);
-  box-shadow:var(--sh-out);display:grid;place-items:center;font-size:19px;cursor:pointer;flex:none;
-}
+.bar{position:sticky;top:0;z-index:30;background:var(--bg);
+  padding:14px max(14px,env(safe-area-inset-left,0px)) 10px max(14px,env(safe-area-inset-right,0px));
+  display:flex;align-items:center;gap:11px}
+.bar h1{font-size:18px;margin:0;font-weight:700;letter-spacing:-.4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .sub{font-size:11.5px;color:var(--muted);font-weight:500;margin-top:1px}
+.back{width:38px;height:38px;border:0;border-radius:12px;background:var(--sun);box-shadow:var(--sh-out);
+  display:grid;place-items:center;font-size:20px;cursor:pointer;flex:none}
 .back:active{box-shadow:var(--sh-in)}
+.wrap{padding:0 max(14px,env(safe-area-inset-left,0px)) 44px}
+.view{display:none}.view.on{display:block}
 
-.wrap{padding:0 max(16px,env(safe-area-inset-left,0px)) 40px}
-.view{display:none}
-.view.on{display:block}
-
-/* ===== cards grid ===== */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:4px}
-.pcard{
-  background:var(--card);border-radius:22px;padding:18px 16px;
-  box-shadow:var(--sh-out);cursor:pointer;min-height:118px;
-  display:flex;flex-direction:column;justify-content:space-between;border:0;text-align:left;
-  transition:transform .12s;
-}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:14px}
+.pcard{background:var(--card);border-radius:22px;padding:18px 16px;box-shadow:var(--sh-out);cursor:pointer;
+  min-height:120px;display:flex;flex-direction:column;justify-content:space-between;border:0;text-align:left}
 .pcard:active{transform:scale(.97)}
 .pcard .nm{font-weight:700;font-size:15px;line-height:1.3;word-break:break-word}
 .pcard .ct{font-size:12px;color:var(--muted);font-weight:500;margin-top:8px}
-.pcard .ic{font-size:22px;margin-bottom:8px}
-.addcard{
-  border-radius:22px;min-height:118px;background:var(--sun);
-  box-shadow:var(--sh-out);border:2px dashed #c6cdd9;
-  display:grid;place-items:center;cursor:pointer;
-}
+.pcard .ic{font-size:26px;margin-bottom:10px}
+.addcard{border-radius:22px;min-height:120px;background:var(--sun);box-shadow:var(--sh-out);
+  border:2px dashed #c6cdd9;display:grid;place-items:center;cursor:pointer}
 .addcard:active{box-shadow:var(--sh-in)}
-.addcard span{font-size:38px;color:var(--blue);font-weight:300;line-height:1}
-
-/* report card with preview */
-.rcard{
-  background:var(--card);border-radius:20px;overflow:hidden;
-  box-shadow:var(--sh-out);cursor:pointer;border:0;padding:0;text-align:left;
-}
+.addcard span{font-size:40px;color:var(--blue);font-weight:300;line-height:1}
+.rcard{background:var(--card);border-radius:20px;overflow:hidden;box-shadow:var(--sh-out);cursor:pointer;border:0;padding:0;text-align:left}
 .rcard:active{transform:scale(.97)}
-.rcard .pv{
-  width:100%;aspect-ratio:1/1.414;background:#fff;object-fit:cover;object-position:top center;display:block;
-  border-bottom:1px solid var(--line);
-}
+.rcard .pv{width:100%;aspect-ratio:1/1.414;background:#fff;object-fit:cover;object-position:top center;display:block;border-bottom:1px solid var(--line)}
 .rcard .pv.empty{display:grid;place-items:center;color:#c3cad6;font-size:30px}
 .rcard .meta{padding:10px 12px}
 .rcard .loc{font-weight:700;font-size:13px;line-height:1.25;word-break:break-word}
 .rcard .dt{font-size:11px;color:var(--muted);margin-top:3px;font-weight:500}
+.empty-note{color:var(--muted);font-size:13px;margin:24px 0;text-align:center;line-height:1.6}
 
-.empty-note{color:var(--muted);font-size:13px;margin:26px 0;text-align:center;line-height:1.6}
-
-/* ===== form ===== */
-.fsec{margin-top:6px}
-.frow{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-.field{flex:1;min-width:140px}
-.flab{font-size:12px;font-weight:600;color:var(--muted);margin:0 0 6px 4px}
-.pill{
-  background:var(--sun);border-radius:14px;box-shadow:var(--sh-in);
-  padding:13px 15px;min-height:46px;display:flex;align-items:center;gap:8px;cursor:pointer;
-  font-size:14px;font-weight:500;
-}
+.frow{display:flex;gap:11px;margin-bottom:11px;flex-wrap:wrap}
+.field{flex:1;min-width:132px}
+.flab{font-size:11.5px;font-weight:600;color:var(--muted);margin:0 0 6px 4px}
+.pill{background:var(--sun);border-radius:14px;box-shadow:var(--sh-in);padding:13px 15px;min-height:46px;
+  display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:500}
 .pill.ph{color:#aeb7c4;font-weight:400}
 .pill .clip{margin-left:auto;font-size:12px}
 
 .sechead{display:flex;align-items:center;gap:10px;margin:22px 0 12px}
 .sechead h2{font-size:17px;margin:0;font-weight:700;flex:1}
-.btn{
-  border:0;border-radius:14px;padding:11px 18px;font-weight:600;font-size:14px;cursor:pointer;
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;
-}
+.btn{border:0;border-radius:14px;padding:11px 18px;font-weight:600;font-size:14px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .btn:active{transform:translateY(1px)}
 .btn-blue{background:linear-gradient(180deg,#4d8bff,#2f76f6);color:#fff;box-shadow:0 6px 16px rgba(47,118,246,.34)}
 .btn-green{background:linear-gradient(180deg,#19bd90,#12a07a);color:#fff;box-shadow:0 6px 16px rgba(18,160,122,.32)}
 .btn-soft{background:var(--sun);box-shadow:var(--sh-out)}
 .btn-soft:active{box-shadow:var(--sh-in)}
 
-/* loop record list (mobile-friendly, not a cramped table) */
-.lrow{
-  background:var(--card);border-radius:20px;padding:14px;margin-bottom:14px;box-shadow:var(--sh-out);
-}
-.lrow .ltop{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.lrow .lid{
-  flex:1;background:var(--sun);border-radius:12px;box-shadow:var(--sh-in);
-  padding:11px 14px;font-weight:700;font-size:15px;cursor:pointer;
-}
-.lrow .lid.ph{color:#aeb7c4;font-weight:400}
-.lrow .del{
-  width:36px;height:36px;border:0;border-radius:11px;background:var(--sun);box-shadow:var(--sh-out);
-  cursor:pointer;color:#d2495c;font-size:16px;flex:none;
-}
-.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.col .ch{font-size:10.5px;font-weight:700;color:var(--muted);text-align:center;line-height:1.3;height:28px;display:flex;align-items:center;justify-content:center}
-.col .cv{
-  background:var(--sun);border-radius:12px;box-shadow:var(--sh-in);
-  min-height:44px;display:flex;align-items:center;justify-content:center;gap:4px;
-  font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;padding:6px 8px;text-align:center;
-}
-.col .cv.ph{color:#c3cad6;font-weight:400}
-.col .cv .u{font-size:11px;color:var(--muted);font-weight:600}
-.plus{
-  width:100%;margin-top:8px;border:0;border-radius:13px;height:40px;cursor:pointer;
-  background:linear-gradient(180deg,#4d8bff,#2f76f6);color:#fff;font-size:21px;font-weight:300;
-  box-shadow:0 5px 13px rgba(47,118,246,.34);display:grid;place-items:center;line-height:1;
-}
-.plus:active{transform:translateY(1px)}
-.plus.has{background:linear-gradient(180deg,#19bd90,#12a07a);box-shadow:0 5px 13px rgba(18,160,122,.3);font-size:15px}
+/* ---- loop table ---- */
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+table.loops{width:100%;border-collapse:separate;border-spacing:7px 7px;min-width:430px}
+table.loops th{font-size:11px;font-weight:700;color:var(--muted);text-align:center;padding:0 2px 2px;
+  line-height:1.3;vertical-align:bottom}
+table.loops th.idc{text-align:left;padding-left:8px}
+table.loops td{padding:0}
+.cellv{background:var(--sun);border-radius:13px;box-shadow:var(--sh-in);min-height:46px;width:100%;border:0;
+  display:flex;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:15px;
+  font-variant-numeric:tabular-nums;padding:8px 6px;cursor:pointer;text-align:center}
+.cellv .u{font-size:10.5px;color:var(--muted);font-weight:600}
+.cellv.idcell{justify-content:flex-start;padding-left:13px;text-align:left}
+.cellv.ph{color:#b9c1cd;font-weight:400}
+.cellplus{width:100%;min-height:46px;border:0;border-radius:13px;cursor:pointer;
+  background:linear-gradient(180deg,#4d8bff,#2f76f6);color:#fff;font-size:22px;font-weight:300;
+  box-shadow:0 5px 13px rgba(47,118,246,.34);display:grid;place-items:center;line-height:1}
+.cellplus:active{transform:translateY(1px)}
+.delrow{width:30px;height:30px;border:0;border-radius:9px;background:var(--sun);box-shadow:var(--sh-out);
+  cursor:pointer;color:#d2495c;font-size:14px}
 
-.actions{display:flex;gap:12px;margin:24px 0 10px;flex-wrap:wrap}
-.actions .btn{flex:1;min-width:150px;padding:15px}
-
-/* photo strip */
+.actions{display:flex;gap:11px;margin:24px 0 10px;flex-wrap:wrap}
+.actions .btn{flex:1;min-width:148px;padding:15px}
 .pstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:8px}
 .pth{background:#fff;border-radius:14px;overflow:hidden;box-shadow:var(--sh-out);position:relative}
 .pth img{width:100%;height:76px;object-fit:cover;display:block}
 .pth .nm{font-size:9.5px;padding:5px 7px;color:var(--muted);word-break:break-all;line-height:1.3}
 .pth .x{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:50%;width:21px;height:21px;cursor:pointer;font-size:12px;line-height:1}
 
-/* ===== modal ===== */
-.ov{position:fixed;inset:0;background:rgba(10,16,26,.5);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:60}
+/* ---- modal ---- */
+.ov{position:fixed;inset:0;background:rgba(10,16,26,.55);display:none;align-items:flex-end;justify-content:center;z-index:60}
 .ov.on{display:flex}
-.msheet{
-  background:#fff;width:100%;max-width:480px;border-radius:26px 26px 0 0;
-  padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));
-  max-height:92vh;overflow:auto;animation:up .22s ease;
-}
-@keyframes up{from{transform:translateY(26px);opacity:.3}to{transform:none;opacity:1}}
+.msheet{background:#fff;width:100%;max-width:490px;border-radius:26px 26px 0 0;
+  padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));max-height:93vh;overflow:auto;animation:up .2s ease}
+@keyframes up{from{transform:translateY(24px);opacity:.3}to{transform:none;opacity:1}}
 .msheet h3{margin:0 0 3px;font-size:19px;font-weight:700}
-.msheet .sh{margin:0 0 16px;font-size:13px;color:var(--muted)}
-.opt{
-  width:100%;text-align:left;border:0;background:var(--sun);box-shadow:var(--sh-out);
-  border-radius:16px;padding:15px 17px;margin-bottom:11px;cursor:pointer;
-  display:flex;align-items:center;gap:13px;font-weight:600;font-size:15px;
-}
+.msheet .sh{margin:0 0 15px;font-size:13px;color:var(--muted)}
+.opt{width:100%;text-align:left;border:0;background:var(--sun);box-shadow:var(--sh-out);border-radius:16px;
+  padding:15px 17px;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:13px;font-weight:600;font-size:15px}
 .opt:active{box-shadow:var(--sh-in)}
 .opt .ic{font-size:21px;width:26px;text-align:center}
 .opt small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;margin-top:2px}
 .opt.prim{background:linear-gradient(180deg,#4d8bff,#2f76f6);color:#fff;box-shadow:0 6px 16px rgba(47,118,246,.34);justify-content:center}
-.inrow{display:flex;gap:9px;margin-bottom:13px}
-.inrow input,.inrow select{
-  font:inherit;font-size:16px;padding:14px 15px;border:0;border-radius:14px;
-  background:var(--sun);box-shadow:var(--sh-in);outline:0;min-width:0;
-}
+.opt.go{background:linear-gradient(180deg,#19bd90,#12a07a);color:#fff;box-shadow:0 6px 16px rgba(18,160,122,.3);justify-content:center}
+.inrow{display:flex;gap:9px;margin-bottom:12px}
+.inrow input,.inrow select{font:inherit;font-size:16px;padding:14px 15px;border:0;border-radius:14px;
+  background:var(--sun);box-shadow:var(--sh-in);outline:0;min-width:0}
 .inrow input{flex:1}
 .inrow select{font-weight:700;color:var(--blue)}
 
-/* camera */
-.camwrap{position:relative;border-radius:18px;overflow:hidden;background:#000;margin-bottom:14px}
-.camwrap video{width:100%;display:block;max-height:50vh;object-fit:cover}
+.camwrap{position:relative;border-radius:18px;overflow:hidden;background:#000;margin-bottom:12px}
+.camwrap video{width:100%;display:block;max-height:46vh;object-fit:cover}
 .guide{position:absolute;inset:0;pointer-events:none}
-.guide .box{
-  position:absolute;left:8%;right:8%;top:32%;height:30%;
-  border:3px solid rgba(255,255,255,.95);border-radius:12px;
-  box-shadow:0 0 0 2000px rgba(0,0,0,.42);
-}
-.guide .hint{
-  position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:12px;
-  font-weight:600;text-shadow:0 1px 4px #000;
-}
-.shot{
-  width:68px;height:68px;border-radius:50%;border:5px solid #fff;background:var(--blue);
-  margin:0 auto;display:block;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3);
-}
-.readout{
-  text-align:center;background:var(--sun);border-radius:16px;box-shadow:var(--sh-in);
-  padding:16px;margin-bottom:13px;
-}
-.readout .big{font-size:38px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.gbox{position:absolute;left:7%;right:7%;top:33%;height:28%;border:3px solid rgba(255,255,255,.95);
+  border-radius:10px;box-shadow:0 0 0 2000px rgba(0,0,0,.5)}
+.gbox.lock{border-color:#2ee6a8;box-shadow:0 0 0 2000px rgba(0,0,0,.5),0 0 22px rgba(46,230,168,.8)}
+.live{position:absolute;left:0;right:0;top:63%;text-align:center;color:#fff;font-size:30px;font-weight:800;
+  text-shadow:0 2px 8px #000;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#fff;font-size:11.5px;font-weight:600;text-shadow:0 1px 4px #000}
+.shot{width:66px;height:66px;border-radius:50%;border:5px solid #fff;background:var(--blue);margin:0 auto 4px;
+  display:block;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.readout{text-align:center;background:var(--sun);border-radius:16px;box-shadow:var(--sh-in);padding:15px;margin-bottom:12px}
+.readout .big{font-size:38px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.1}
 .readout .big.none{font-size:17px;color:var(--muted);font-weight:600;letter-spacing:0}
-.readout .tag{font-size:11px;color:var(--muted);font-weight:600;margin-top:4px}
-.shots{display:flex;gap:9px;margin-bottom:13px}
-.shots img{flex:1;min-width:0;border-radius:12px;border:1px solid var(--line);object-fit:contain;background:#fff;max-height:110px}
-.cands{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:13px}
-.cand{
-  border:2px solid var(--blue);color:var(--blue);background:#eaf1ff;border-radius:12px;
-  padding:9px 15px;font-weight:700;font-size:16px;cursor:pointer;font-variant-numeric:tabular-nums;
-}
+.readout .tag{font-size:11px;color:var(--muted);font-weight:600;margin-top:5px}
+.shots{display:flex;gap:9px;margin-bottom:12px;align-items:flex-start}
+.shots img,.shots canvas{flex:1;min-width:0;border-radius:12px;border:1px solid var(--line);background:#fff;max-height:110px;object-fit:contain}
+.cands{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
+.cand{border:2px solid var(--blue);color:var(--blue);background:#eaf1ff;border-radius:12px;padding:9px 15px;
+  font-weight:700;font-size:16px;cursor:pointer;font-variant-numeric:tabular-nums}
 .bar2{height:5px;background:#e3e8f0;border-radius:99px;overflow:hidden;margin:10px 0}
 .bar2>i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
 .stat{font-size:12px;color:var(--muted);text-align:center;margin-bottom:10px}
-
-.toast{
-  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(18px);
-  background:#10151c;color:#fff;padding:12px 18px;border-radius:14px;font-size:13px;font-weight:500;
-  opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:92vw;text-align:center;
-}
+.prevbox{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:52vh;margin-bottom:13px}
+.prevbox img{width:100%;display:block}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(18px);background:#10151c;color:#fff;
+  padding:12px 18px;border-radius:14px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:92vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%)}
 
-/* ===== A4 render target (offscreen) ===== */
 #a4host{position:fixed;left:-99999px;top:0}
-.a4{
-  width:794px;min-height:1123px;background:#fff;padding:52px 46px;
-  font-family:'Inter',sans-serif;color:#10151c;
-}
+.a4{width:794px;min-height:1123px;background:#fff;padding:52px 46px;font-family:'Inter',sans-serif;color:#10151c}
 .a4 .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #10151c;padding-bottom:10px;margin-bottom:18px}
 .a4 .hd h1{font-size:25px;margin:0;letter-spacing:-.5px}
 .a4 .hd .s{font-size:12px;color:#7b8696;font-weight:600}
 .a4 table{width:100%;border-collapse:collapse;font-size:14px}
-.a4 th,.a4 td{border:1px solid #6f7d90;padding:9px 11px;text-align:left;vertical-align:middle}
+.a4 th,.a4 td{border:1px solid #6f7d90;padding:9px 11px;text-align:left}
 .a4 th{background:#eef1f6;font-weight:700;font-size:13px}
 .a4 .mt th{width:110px}
 .a4 .lp th.n,.a4 .lp td.n{text-align:right}
@@ -247,63 +167,35 @@ button{font:inherit;color:inherit}
 
 <div class="bar">
   <button class="back" id="btnBack" style="display:none">‹</button>
-  <div style="flex:1;min-width:0">
-    <h1 id="barTitle">My Projects</h1>
-    <div class="sub" id="barSub">Tap + to create a project</div>
-  </div>
+  <div style="flex:1;min-width:0"><h1 id="barTitle">My Reports</h1><div class="sub" id="barSub">Pick a report type</div></div>
   <button class="btn btn-soft" id="barAction" style="display:none"></button>
 </div>
 
 <div class="wrap">
+  <div class="view on" id="vTypes"><div class="grid" id="typeGrid"></div></div>
+  <div class="view" id="vProj"><div class="grid" id="projGrid"></div></div>
+  <div class="view" id="vReps"><div class="grid" id="repGrid"></div></div>
 
-  <!-- ===== HOME ===== -->
-  <div class="view on" id="vHome">
-    <div class="grid" id="projGrid"></div>
-  </div>
-
-  <!-- ===== PROJECT ===== -->
-  <div class="view" id="vProj">
-    <div class="grid" id="repGrid"></div>
-  </div>
-
-  <!-- ===== REPORT ===== -->
   <div class="view" id="vRep">
-    <div class="fsec">
-      <div class="frow">
-        <div class="field" style="flex:2">
-          <div class="flab">Location</div>
-          <div class="pill ph" id="fLocation">tap to fill</div>
-        </div>
-        <div class="field">
-          <div class="flab">Date</div>
-          <div class="pill ph" id="fDate">tap to fill</div>
-        </div>
-      </div>
-      <div class="field">
-        <div class="flab">Notes</div>
-        <div class="pill ph" id="fNotes">tap to fill</div>
-      </div>
+    <div class="frow">
+      <div class="field" style="flex:2"><div class="flab">Location</div><div class="pill ph" id="fLocation">tap to fill</div></div>
+      <div class="field"><div class="flab">Date</div><div class="pill ph" id="fDate">tap to fill</div></div>
     </div>
+    <div class="field"><div class="flab">Notes</div><div class="pill ph" id="fNotes">tap to fill</div></div>
 
-    <div class="sechead">
-      <h2>Loop Records</h2>
-      <button class="btn btn-blue" id="btnAddLoop">Add Loop</button>
-    </div>
-
-    <div id="loopList"></div>
-    <div class="empty-note" id="loopEmpty">No loops yet.<br>Tap <b>Add Loop</b> to start.</div>
+    <div class="sechead"><h2 id="secTitle">Loop Records</h2><button class="btn btn-blue" id="btnAddLoop">Add Loop</button></div>
+    <div class="tscroll"><table class="loops"><thead id="loopHead"></thead><tbody id="loopBody"></tbody></table></div>
+    <div class="empty-note" id="loopEmpty">Nothing yet.<br>Tap <b>Add Loop</b> to start.</div>
 
     <div class="actions">
-      <button class="btn btn-soft" id="btnPng">Save Preview (PNG)</button>
+      <button class="btn btn-soft" id="btnPng">Preview &amp; Save PNG</button>
       <button class="btn btn-green" id="btnPdf">Export Full PDF</button>
     </div>
-
     <div id="photosWrap" style="display:none">
       <div class="sechead"><h2 style="font-size:15px">Attached photos</h2></div>
       <div class="pstrip" id="pstrip"></div>
     </div>
   </div>
-
 </div>
 
 <div class="ov" id="ov"><div class="msheet" id="msheet"></div></div>
@@ -312,643 +204,522 @@ button{font:inherit;color:inherit}
 <div id="a4host"></div>
 
 <script>
-/* ============================================================
-   storage (IndexedDB, one blob)
-   ============================================================ */
-const DB='loopApp';
-let state={projects:[]};
-function idb(){
-  return new Promise((res,rej)=>{
-    const r=indexedDB.open(DB,1);
-    r.onupgradeneeded=()=>r.result.createObjectStore('kv');
-    r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
-  });
-}
-async function load(){
-  try{
-    const db=await idb();
-    const v=await new Promise(res=>{
-      const t=db.transaction('kv').objectStore('kv').get('state');
-      t.onsuccess=()=>res(t.result); t.onerror=()=>res(null);
-    });
-    if(v) state=v;
-  }catch(e){}
-}
-let saveT;
-function save(){
-  clearTimeout(saveT);
-  saveT=setTimeout(async()=>{
-    try{
-      const db=await idb();
-      db.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(JSON.stringify(state)),'state');
-    }catch(e){}
-  },250);
-}
+/* ===================== storage ===================== */
+let state={types:{loop:[],drip:[]}};
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('loopApp',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function load(){try{const db=await idb();
+  const v=await new Promise(r=>{const t=db.transaction('kv').objectStore('kv').get('state');t.onsuccess=()=>r(t.result);t.onerror=()=>r(null);});
+  if(v&&v.types) state=v; else if(v&&v.projects) state={types:{loop:v.projects,drip:[]}};}catch(e){}}
+let sT;function save(){clearTimeout(sT);sT=setTimeout(async()=>{try{const db=await idb();
+  db.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(JSON.stringify(state)),'state');}catch(e){}},250);}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600);}
 
-/* ============================================================
-   navigation
-   ============================================================ */
-let curProj=null, curRep=null;
+const TYPES={loop:{name:'Loop',icon:'🔁',title:'Loop Measurement Report',sec:'Loop Records',add:'Add Loop',
+                   cols:[['id','Loop ID','text'],['r','Loop Resistance Ω','num'],['l','Loop Inductance µH','num'],['i','Cable Insulation','unit']]},
+             drip:{name:'DRIP',icon:'💧',title:'DRIP Measurement Report',sec:'DRIP Records',add:'Add DRIP',
+                   cols:[['id','DRIP ID','text'],['r','Resistance Ω','num'],['l','Voltage V','num'],['i','Insulation','unit']]}};
+const UNITS=['Ω','kΩ','MΩ','GΩ'];
 
-function show(v){
-  document.querySelectorAll('.view').forEach(e=>e.classList.remove('on'));
-  $('#'+v).classList.add('on');
-  window.scrollTo(0,0);
-}
-function goHome(){
-  curProj=null;curRep=null;
-  $('#btnBack').style.display='none';
-  $('#barTitle').textContent='My Projects';
-  $('#barSub').textContent = state.projects.length ? state.projects.length+' project'+(state.projects.length>1?'s':'') : 'Tap + to create a project';
+/* ===================== navigation ===================== */
+let curType=null,curProj=null,curRep=null;
+function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.remove('on'));$('#'+v).classList.add('on');window.scrollTo(0,0);}
+
+function goTypes(){curType=curProj=curRep=null;
+  $('#btnBack').style.display='none';$('#barTitle').textContent='My Reports';$('#barSub').textContent='Pick a report type';
   $('#barAction').style.display='none';
-  renderProjects(); show('vHome');
+  const g=$('#typeGrid');g.innerHTML='';
+  for(const k of Object.keys(TYPES)){
+    const n=state.types[k].length,b=document.createElement('button');b.className='pcard';
+    b.innerHTML=`<div class="ic">${TYPES[k].icon}</div><div><div class="nm">${TYPES[k].name}</div>
+      <div class="ct">${n} folder${n===1?'':'s'}</div></div>`;
+    b.onclick=()=>goProjs(k);g.appendChild(b);
+  }
+  show('vTypes');
 }
-function goProj(p){
-  curProj=p;curRep=null;
-  $('#btnBack').style.display='';
-  $('#barTitle').textContent=p.name;
-  $('#barSub').textContent = p.reports.length ? p.reports.length+' report'+(p.reports.length>1?'s':'') : 'No reports yet';
-  $('#barAction').style.display='';
-  $('#barAction').textContent='Rename';
-  $('#barAction').onclick=()=>renameProject(p);
-  renderReports(); show('vProj');
-}
-function goRep(r){
-  curRep=r;
-  $('#btnBack').style.display='';
-  $('#barTitle').textContent='Loop Measurement Report';
-  $('#barSub').textContent=curProj.name;
-  $('#barAction').style.display='';
-  $('#barAction').textContent='Delete';
-  $('#barAction').onclick=()=>{
-    if(!confirm('Delete this report?'))return;
-    curProj.reports=curProj.reports.filter(x=>x.id!==r.id); save(); goProj(curProj);
-  };
-  renderReport(); show('vRep');
-}
-$('#btnBack').onclick=()=>{ if(curRep){ saveThumb().then(()=>goProj(curProj)); } else goHome(); };
-
-/* ============================================================
-   HOME
-   ============================================================ */
-function renderProjects(){
-  const g=$('#projGrid'); g.innerHTML='';
-  state.projects.forEach(p=>{
-    const b=document.createElement('button'); b.className='pcard';
+function goProjs(k){curType=k;curProj=curRep=null;
+  $('#btnBack').style.display='';$('#barTitle').textContent=TYPES[k].name;
+  const n=state.types[k].length;$('#barSub').textContent=n?n+' folder'+(n>1?'s':''):'Tap + to add a folder';
+  $('#barAction').style.display='none';
+  const g=$('#projGrid');g.innerHTML='';
+  state.types[k].forEach(p=>{
+    const b=document.createElement('button');b.className='pcard';
     b.innerHTML=`<div class="ic">📁</div><div><div class="nm">${esc(p.name)}</div>
       <div class="ct">${p.reports.length} report${p.reports.length===1?'':'s'}</div></div>`;
-    b.onclick=()=>goProj(p);
-    b.oncontextmenu=e=>{e.preventDefault();deleteProject(p);};
-    g.appendChild(b);
+    b.onclick=()=>goReps(p);g.appendChild(b);
   });
-  const a=document.createElement('button'); a.className='addcard';
-  a.innerHTML='<span>+</span>'; a.onclick=newProject;
-  g.appendChild(a);
+  const a=document.createElement('button');a.className='addcard';a.innerHTML='<span>+</span>';
+  a.onclick=()=>ask('New folder','What is this project called?','e.g. Site A — RW12','',nm=>{
+    if(!nm)return;state.types[k].push({id:uid(),name:nm,reports:[]});save();goProjs(k);toast('Folder created');});
+  g.appendChild(a);show('vProj');
 }
-function newProject(){
-  ask('New project','What is this project called?','e.g. Site A — RW12', '', name=>{
-    if(!name)return;
-    state.projects.push({id:uid(),name,reports:[]}); save(); goHome();
-    toast('Project created');
-  });
-}
-function renameProject(p){
-  ask('Rename project','New name', '', p.name, name=>{
-    if(!name)return; p.name=name; save(); goProj(p);
-  });
-}
-function deleteProject(p){
-  if(!confirm(`Delete project "${p.name}" and its ${p.reports.length} report(s)?`))return;
-  state.projects=state.projects.filter(x=>x.id!==p.id); save(); goHome();
-}
-
-/* ============================================================
-   PROJECT -> reports
-   ============================================================ */
-function renderReports(){
-  const g=$('#repGrid'); g.innerHTML='';
-  curProj.reports.forEach(r=>{
-    const b=document.createElement('button'); b.className='rcard';
-    const pv = r.thumb
-      ? `<img class="pv" src="${r.thumb}" alt="">`
-      : `<div class="pv empty">📄</div>`;
-    b.innerHTML=`${pv}<div class="meta">
-        <div class="loc">${esc(r.location||'(no location)')}</div>
-        <div class="dt">${esc(r.date||'')} · ${r.loops.length} loop${r.loops.length===1?'':'s'}</div>
-      </div>`;
-    b.onclick=()=>goRep(r);
-    g.appendChild(b);
-  });
-  const a=document.createElement('button'); a.className='addcard';
-  a.innerHTML='<span>+</span>';
-  a.onclick=()=>{
-    const r={id:uid(),location:'',date:new Date().toISOString().slice(0,10),notes:'',loops:[],photos:{},thumb:''};
-    curProj.reports.push(r); save(); goRep(r);
+function goReps(p){curProj=p;curRep=null;
+  $('#btnBack').style.display='';$('#barTitle').textContent=p.name;
+  $('#barSub').textContent=p.reports.length?p.reports.length+' report'+(p.reports.length>1?'s':''):'Tap + to add a report';
+  $('#barAction').style.display='';$('#barAction').textContent='•••';
+  $('#barAction').onclick=()=>{
+    modal(`<h3>${esc(p.name)}</h3><p class="sh">Folder options</p>
+      <button class="opt" id="rn"><span class="ic">✏️</span><span>Rename folder</span></button>
+      <button class="opt" id="dl"><span class="ic">🗑️</span><span>Delete folder<small>removes its ${p.reports.length} report(s)</small></span></button>`);
+    $('#rn').onclick=()=>ask('Rename folder','New name','',p.name,nm=>{if(nm){p.name=nm;save();goReps(p);}});
+    $('#dl').onclick=()=>{closeModal();
+      if(!confirm(`Delete folder "${p.name}" and its ${p.reports.length} report(s)?`))return;
+      state.types[curType]=state.types[curType].filter(x=>x.id!==p.id);save();goProjs(curType);};
   };
-  g.appendChild(a);
+  const g=$('#repGrid');g.innerHTML='';
+  p.reports.forEach(r=>{
+    const b=document.createElement('button');b.className='rcard';
+    b.innerHTML=`${r.thumb?`<img class="pv" src="${r.thumb}" alt="">`:'<div class="pv empty">📄</div>'}
+      <div class="meta"><div class="loc">${esc(r.location||'(no location)')}</div>
+      <div class="dt">${esc(r.date||'')} · ${r.loops.length} row${r.loops.length===1?'':'s'}</div></div>`;
+    b.onclick=()=>goRep(r);g.appendChild(b);
+  });
+  const a=document.createElement('button');a.className='addcard';a.innerHTML='<span>+</span>';
+  a.onclick=()=>{const r={id:uid(),location:'',date:new Date().toISOString().slice(0,10),notes:'',loops:[],photos:{},thumb:''};
+    p.reports.push(r);save();goRep(r);};
+  g.appendChild(a);show('vReps');
 }
+function goRep(r){curRep=r;
+  $('#btnBack').style.display='';$('#barTitle').textContent=TYPES[curType].title;$('#barSub').textContent=curProj.name;
+  $('#barAction').style.display='';$('#barAction').textContent='Delete';
+  $('#barAction').onclick=()=>{if(!confirm('Delete this report?'))return;
+    curProj.reports=curProj.reports.filter(x=>x.id!==r.id);save();goReps(curProj);};
+  $('#secTitle').textContent=TYPES[curType].sec;$('#btnAddLoop').textContent=TYPES[curType].add;
+  $('#loopEmpty').innerHTML=`Nothing yet.<br>Tap <b>${TYPES[curType].add}</b> to start.`;
+  renderReport();show('vRep');
+}
+$('#btnBack').onclick=()=>{ if(curRep){saveThumb().then(()=>goReps(curProj));} else if(curProj){goProjs(curType);} else goTypes(); };
 
-/* ============================================================
-   REPORT form
-   ============================================================ */
-const UNITS=['Ω','kΩ','MΩ','GΩ'];
+/* ===================== report form ===================== */
 function renderReport(){
-  const r=curRep;
-  setPill('#fLocation', r.location, 'tap to fill', r.photos['Location']);
-  setPill('#fDate', r.date, 'tap to fill');
-  setPill('#fNotes', r.notes, 'tap to fill');
-
-  const L=$('#loopList'); L.innerHTML='';
-  r.loops.forEach((lp,i)=>L.appendChild(loopRow(lp,i)));
-  $('#loopEmpty').style.display = r.loops.length ? 'none' : '';
+  const r=curRep,cols=TYPES[curType].cols;
+  setPill('#fLocation',r.location,'tap to fill',r.photos['Location']);
+  setPill('#fDate',r.date,'tap to fill');
+  setPill('#fNotes',r.notes,'tap to fill');
+  $('#loopHead').innerHTML='<tr>'+cols.map((c,i)=>`<th class="${i===0?'idc':''}">${esc(c[1])}</th>`).join('')+'<th></th></tr>';
+  const B=$('#loopBody');B.innerHTML='';
+  r.loops.forEach((lp,i)=>{
+    const tr=document.createElement('tr');
+    cols.forEach(([k,label,kind])=>{
+      const td=document.createElement('td');
+      const v=lp[k],has=v!==''&&v!=null;
+      if(has||kind==='text'){
+        const b=document.createElement('button');
+        b.className='cellv'+(kind==='text'?' idcell':'')+(has?'':' ph');
+        b.innerHTML=has?esc(v)+(kind==='unit'&&lp[k+'U']?` <span class="u">${lp[k+'U']}</span>`:'')
+                       :(kind==='text'?'tap to type':'—');
+        b.onclick=()=>cellMenu(lp,k,label,kind,i);
+        td.appendChild(b);
+      }else{
+        const b=document.createElement('button');b.className='cellplus';b.textContent='+';
+        b.onclick=()=>cellMenu(lp,k,label,kind,i);
+        td.appendChild(b);
+      }
+      tr.appendChild(td);
+    });
+    const td=document.createElement('td');
+    const d=document.createElement('button');d.className='delrow';d.textContent='✕';
+    d.onclick=()=>{curRep.loops.splice(i,1);save();renderReport();};
+    td.appendChild(d);tr.appendChild(td);B.appendChild(tr);
+  });
+  $('#loopEmpty').style.display=r.loops.length?'none':'';
   renderPhotos();
 }
-function setPill(sel,val,ph,hasPhoto){
-  const e=$(sel);
-  e.textContent = val || ph;
-  e.classList.toggle('ph', !val);
-  if(hasPhoto){ const s=document.createElement('span'); s.className='clip'; s.textContent='📎'; e.appendChild(s); }
-}
-function loopRow(lp,i){
-  const d=document.createElement('div'); d.className='lrow';
-  const cell=(key,label,unitLess)=>{
-    const v=lp[key], u=lp[key+'U']||'';
-    const has = v!=='' && v!=null;
-    return `<div class="col">
-      <div class="ch">${label}</div>
-      <div class="cv ${has?'':'ph'}" data-k="${key}">${has?esc(v):'—'}${has&&u?` <span class="u">${u}</span>`:''}</div>
-      <button class="plus ${has?'has':''}" data-k="${key}">${has?'edit':'+'}</button>
-    </div>`;
-  };
-  d.innerHTML=`
-    <div class="ltop">
-      <div class="lid ${lp.id?'':'ph'}" data-k="id">${lp.id?esc(lp.id):'Loop ID — tap to type'}</div>
-      <button class="del">✕</button>
-    </div>
-    <div class="cols">
-      ${cell('r','Loop Resistance<br>(Ω)')}
-      ${cell('l','Loop Inductance<br>(µH)')}
-      ${cell('i','Cable Insulation')}
-    </div>`;
-  d.querySelector('.del').onclick=()=>{
-    curRep.loops.splice(i,1); save(); renderReport();
-  };
-  d.querySelector('.lid').onclick=()=>{
-    ask('Loop ID','Type the loop number','e.g. 11', lp.id, v=>{ lp.id=v; save(); renderReport(); });
-  };
-  d.querySelectorAll('.cv,.plus').forEach(el=>{
-    el.onclick=()=>fieldMenu(lp, el.dataset.k, i);
-  });
-  return d;
-}
-$('#btnAddLoop').onclick=()=>{
-  curRep.loops.push({id:'',r:'',l:'',i:'',iU:'MΩ'});
-  save(); renderReport();
-  setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}),60);
-};
+function setPill(sel,val,ph,photo){const e=$(sel);e.textContent=val||ph;e.classList.toggle('ph',!val);
+  if(photo){const s=document.createElement('span');s.className='clip';s.textContent='📎';e.appendChild(s);}}
+$('#btnAddLoop').onclick=()=>{curRep.loops.push({id:'',r:'',l:'',i:'',iU:'MΩ'});save();renderReport();
+  setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}),60);};
 
-const FLD={r:{name:'Loop Resistance',unit:false},l:{name:'Loop Inductance',unit:false},i:{name:'Cable Insulation',unit:true}};
-function fieldMenu(lp,key,idx){
-  const f=FLD[key], title=`${f.name} — Loop ${lp.id||idx+1}`;
-  modal(`
-    <h3>${title}</h3><p class="sh">How do you want to fill it?</p>
-    <button class="opt" id="a"><span class="ic">📷</span><span>Scan the meter<small>Point the frame at the display</small></span></button>
-    <button class="opt" id="b"><span class="ic">⌨️</span><span>Type it myself<small>Enter the value by hand</small></span></button>
-    <button class="opt" id="c"><span class="ic">🗑️</span><span>Clear<small>Remove value and photo</small></span></button>`);
-  $('#a').onclick=()=>openScanner(title, key==='i', (val,unit,photo)=>{
-    lp[key]=val; if(unit) lp[key+'U']=unit;
-    if(photo) curRep.photos[`Loop${lp.id||idx+1}_${f.name.replace(/\s+/g,'')}`]=photo;
-    save(); renderReport();
-  });
-  $('#b').onclick=()=>{
-    askUnit(title, lp[key], f.unit?(lp[key+'U']||'MΩ'):null, (v,u)=>{
-      lp[key]=v; if(u) lp[key+'U']=u; save(); renderReport();
-    });
-  };
-  $('#c').onclick=()=>{
-    lp[key]=''; delete curRep.photos[`Loop${lp.id||idx+1}_${f.name.replace(/\s+/g,'')}`];
-    save(); renderReport(); closeModal();
-  };
-}
-
-/* header fields */
-$('#fLocation').onclick=()=>{
-  modal(`<h3>Location</h3><p class="sh">How do you want to fill it?</p>
-    <button class="opt" id="a"><span class="ic">📷</span><span>Scan text<small>Read a sign, label or marker</small></span></button>
+function cellMenu(lp,key,label,kind,idx){
+  const title=`${label.replace(/\s*[ΩµVA].*$/,'').trim()} — row ${lp.id||idx+1}`;
+  if(kind==='text'){ask(label,'Type it in','e.g. 11',lp[key],v=>{lp[key]=v;save();renderReport();});return;}
+  modal(`<h3>${esc(title)}</h3><p class="sh">How do you want to fill it?</p>
+    <button class="opt" id="a"><span class="ic">📷</span><span>Scan the meter<small>Hold the frame over the display</small></span></button>
     <button class="opt" id="b"><span class="ic">⌨️</span><span>Type it myself</span></button>
     <button class="opt" id="c"><span class="ic">🗑️</span><span>Clear</span></button>`);
-  $('#a').onclick=()=>openScanner('Location', false, (val,u,photo)=>{
-    curRep.location=val; if(photo)curRep.photos['Location']=photo; save(); renderReport();
-  }, true);
-  $('#b').onclick=()=>ask('Location','Where was this measured?','e.g. DS RW12 39.6+50 BB-R',curRep.location,v=>{
-    curRep.location=v; save(); renderReport();
-  });
+  const pkey=`${TYPES[curType].name}${lp.id||idx+1}_${label.replace(/[^A-Za-z0-9]+/g,'')}`;
+  $('#a').onclick=()=>openScanner(title,kind==='unit',(v,u,ph)=>{
+    lp[key]=v;if(u)lp[key+'U']=u;if(ph)curRep.photos[pkey]=ph;save();renderReport();});
+  $('#b').onclick=()=>askUnit(title,lp[key],kind==='unit'?(lp[key+'U']||'MΩ'):null,(v,u)=>{
+    lp[key]=v;if(u)lp[key+'U']=u;save();renderReport();});
+  $('#c').onclick=()=>{lp[key]='';delete curRep.photos[pkey];save();renderReport();closeModal();};
+}
+$('#fLocation').onclick=()=>{
+  modal(`<h3>Location</h3><p class="sh">How do you want to fill it?</p>
+    <button class="opt" id="a"><span class="ic">📷</span><span>Scan text<small>Only what is inside the frame is read</small></span></button>
+    <button class="opt" id="b"><span class="ic">⌨️</span><span>Type it myself</span></button>
+    <button class="opt" id="c"><span class="ic">🗑️</span><span>Clear</span></button>`);
+  $('#a').onclick=()=>openScanner('Location',false,(v,u,ph)=>{curRep.location=v;if(ph)curRep.photos['Location']=ph;save();renderReport();},true);
+  $('#b').onclick=()=>ask('Location','Where was this measured?','e.g. DS RW12 39.6+50 BB-R',curRep.location,v=>{curRep.location=v;save();renderReport();});
   $('#c').onclick=()=>{curRep.location='';delete curRep.photos['Location'];save();renderReport();closeModal();};
 };
-$('#fDate').onclick=()=>{
-  modal(`<h3>Date</h3><p class="sh">Pick the measurement date</p>
-    <div class="inrow"><input type="date" id="dv" value="${curRep.date||''}"></div>
-    <button class="opt prim" id="ok">Save</button>`);
-  $('#ok').onclick=()=>{curRep.date=$('#dv').value;save();renderReport();closeModal();};
-};
-$('#fNotes').onclick=()=>ask('Notes','Anything to add?','e.g. final check after repair',curRep.notes,v=>{
-  curRep.notes=v; save(); renderReport();
-});
+$('#fDate').onclick=()=>{modal(`<h3>Date</h3><p class="sh">Pick the measurement date</p>
+  <div class="inrow"><input type="date" id="dv" value="${curRep.date||''}"></div>
+  <button class="opt prim" id="ok">Save</button>`);
+  $('#ok').onclick=()=>{curRep.date=$('#dv').value;save();renderReport();closeModal();};};
+$('#fNotes').onclick=()=>ask('Notes','Anything to add?','',curRep.notes,v=>{curRep.notes=v;save();renderReport();});
 
-/* photos */
-function renderPhotos(){
-  const keys=Object.keys(curRep.photos||{});
-  $('#photosWrap').style.display = keys.length?'':'none';
-  const s=$('#pstrip'); s.innerHTML='';
-  keys.forEach(k=>{
-    const d=document.createElement('div'); d.className='pth';
-    d.innerHTML=`<img src="${curRep.photos[k].data}" alt=""><div class="nm">${esc(curRep.photos[k].name)}</div>
-      <button class="x">×</button>`;
-    d.querySelector('.x').onclick=()=>{delete curRep.photos[k];save();renderPhotos();};
-    s.appendChild(d);
-  });
-}
+function renderPhotos(){const keys=Object.keys(curRep.photos||{});
+  $('#photosWrap').style.display=keys.length?'':'none';const s=$('#pstrip');s.innerHTML='';
+  keys.forEach(k=>{const d=document.createElement('div');d.className='pth';
+    d.innerHTML=`<img src="${curRep.photos[k].data}" alt=""><div class="nm">${esc(curRep.photos[k].name)}</div><button class="x">×</button>`;
+    d.querySelector('.x').onclick=()=>{delete curRep.photos[k];save();renderPhotos();};s.appendChild(d);});}
 
-/* ============================================================
-   modal helpers
-   ============================================================ */
-function modal(html){ $('#msheet').innerHTML=html; $('#ov').classList.add('on'); }
-function closeModal(){ $('#ov').classList.remove('on'); stopCam(); }
-$('#ov').onclick=e=>{ if(e.target.id==='ov') closeModal(); };
-
-function ask(title,sub,ph,val,cb){
-  modal(`<h3>${esc(title)}</h3><p class="sh">${esc(sub)}</p>
-    <div class="inrow"><input id="iv" placeholder="${esc(ph||'')}" value="${esc(val||'')}"></div>
-    <button class="opt prim" id="ok">Save</button>`);
-  const i=$('#iv'); setTimeout(()=>{i.focus();i.select();},80);
-  const go=()=>{cb(i.value.trim());closeModal();};
-  $('#ok').onclick=go; i.onkeydown=e=>{if(e.key==='Enter')go();};
-}
-function askUnit(title,val,unit,cb){
-  const sel = unit!==null ? `<select id="iu">${UNITS.map(u=>`<option ${u===unit?'selected':''}>${u}</option>`).join('')}</select>` : '';
-  modal(`<h3>${esc(title)}</h3><p class="sh">Enter the value</p>
+/* ===================== modal helpers ===================== */
+function modal(h){$('#msheet').innerHTML=h;$('#ov').classList.add('on');}
+function closeModal(){$('#ov').classList.remove('on');stopCam();}
+$('#ov').onclick=e=>{if(e.target.id==='ov')closeModal();};
+function ask(t,s,ph,val,cb){modal(`<h3>${esc(t)}</h3><p class="sh">${esc(s)}</p>
+  <div class="inrow"><input id="iv" placeholder="${esc(ph||'')}" value="${esc(val||'')}"></div>
+  <button class="opt prim" id="ok">Save</button>`);
+  const i=$('#iv');setTimeout(()=>{i.focus();i.select();},80);
+  const go=()=>{cb(i.value.trim());closeModal();};$('#ok').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go();};}
+function askUnit(t,val,unit,cb){
+  const sel=unit!==null?`<select id="iu">${UNITS.map(u=>`<option ${u===unit?'selected':''}>${u}</option>`).join('')}</select>`:'';
+  modal(`<h3>${esc(t)}</h3><p class="sh">Enter the value</p>
     <div class="inrow"><input id="iv" inputmode="decimal" placeholder="value" value="${esc(val||'')}">${sel}</div>
     <button class="opt prim" id="ok">Save</button>`);
-  const i=$('#iv'); setTimeout(()=>{i.focus();i.select();},80);
-  const go=()=>{cb(i.value.trim(), $('#iu')?$('#iu').value:null);closeModal();};
-  $('#ok').onclick=go; i.onkeydown=e=>{if(e.key==='Enter')go();};
-}
-let tt; function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600);}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+  const i=$('#iv');setTimeout(()=>{i.focus();i.select();},80);
+  const go=()=>{cb(i.value.trim(),$('#iu')?$('#iu').value:null);closeModal();};
+  $('#ok').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go();};}
 
-/* ============================================================
-   SCANNER — live camera + seven-segment reader
-   ============================================================ */
-let camStream=null, camVideo=null;
-function stopCam(){ if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;} camVideo=null; }
+/* ===================== seven-segment reader ===================== */
+const SEGMAP={'1111110':'0','0110000':'1','1101101':'2','1111001':'3','0110011':'4',
+  '1011011':'5','1011111':'6','1110000':'7','1111111':'8','1111011':'9','0001110':'L'};
 
-async function openScanner(title, withUnit, done, textMode){
-  modal(`<h3>${esc(title)}</h3><p class="sh">Fit the display inside the frame, then press the button</p>
-    <div class="camwrap" id="cw"><video id="vid" playsinline muted autoplay></video>
-      <div class="guide"><div class="box"></div><div class="hint">keep the numbers big and level</div></div>
-    </div>
-    <button class="shot" id="shot"></button>
-    <div style="height:12px"></div>
-    <button class="opt" id="pick"><span class="ic">🖼️</span><span>Use a photo instead<small>Camera roll or system camera</small></span></button>`);
-
-  const v=$('#vid'); camVideo=v;
-  try{
-    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
-    v.srcObject=camStream; await v.play();
-  }catch(e){
-    $('#cw').innerHTML='<div style="color:#fff;padding:26px;text-align:center;font-size:13px">Camera not available here.<br>Use the button below to take or pick a photo.</div>';
-    $('#shot').style.display='none';
-  }
-  $('#shot').onclick=()=>{
-    const c=document.createElement('canvas');
-    c.width=v.videoWidth; c.height=v.videoHeight;
-    c.getContext('2d').drawImage(v,0,0);
-    // crop to the guide box (same proportions as CSS)
-    const cx=Math.round(c.width*0.08), cw=Math.round(c.width*0.84);
-    const cy=Math.round(c.height*0.32), ch=Math.round(c.height*0.30);
-    const crop=document.createElement('canvas'); crop.width=cw; crop.height=ch;
-    crop.getContext('2d').drawImage(c,cx,cy,cw,ch,0,0,cw,ch);
-    stopCam();
-    analyse(title, crop.toDataURL('image/jpeg',.92), c.toDataURL('image/jpeg',.85), withUnit, done, textMode);
-  };
-  $('#pick').onclick=()=>{
-    stopCam();
-    pendCb=(full)=>analyse(title, full, full, withUnit, done, textMode);
-    $('#fileIn').value=''; $('#fileIn').click();
-  };
-}
-let pendCb=null;
-$('#fileIn').onchange=async e=>{
-  const f=e.target.files&&e.target.files[0]; if(!f||!pendCb)return;
-  const d=await shrink(f,1600); pendCb(d); pendCb=null;
-};
-function shrink(file,max){
-  return new Promise(res=>{
-    const fr=new FileReader();
-    fr.onload=()=>{const im=new Image();im.onload=()=>{
-      const s=Math.min(1,max/Math.max(im.width,im.height));
-      const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
-      c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85));
-    };im.src=fr.result;};
-    fr.readAsDataURL(file);
-  });
-}
-
-/* ---------- seven-segment reader ---------- */
-function toCanvas(src,targetH){
-  return new Promise(res=>{
-    const im=new Image();
-    im.onload=()=>{
-      const s=targetH/im.height;
-      const c=document.createElement('canvas');
-      c.width=Math.max(40,Math.round(im.width*s)); c.height=Math.round(im.height*s);
-      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-      res(c);
-    };
-    im.src=src;
-  });
-}
-
-function segRead(canvas){
-  const W=canvas.width,H=canvas.height;
-  const p=canvas.getContext('2d').getImageData(0,0,W,H).data;
-  const g=new Float32Array(W*H);
-  for(let i=0,j=0;i<p.length;i+=4,j++) g[j]=p[i]*.299+p[i+1]*.587+p[i+2]*.114;
-
-  // integral image -> adaptive threshold (dark ink on light LCD)
-  const IW=W+1, ii=new Float64Array(IW*(H+1));
+function threshold(g,W,H,off){
+  const IW=W+1,ii=new Float64Array(IW*(H+1));
   for(let y=0;y<H;y++){let rs=0;for(let x=0;x<W;x++){rs+=g[y*W+x];ii[(y+1)*IW+x+1]=ii[y*IW+x+1]+rs;}}
-  const rad=Math.max(6,Math.round(Math.min(W,H)/14));
-  const mask=new Uint8Array(W*H);
-  for(let y=0;y<H;y++){
-    const y0=Math.max(0,y-rad),y1=Math.min(H-1,y+rad);
-    for(let x=0;x<W;x++){
-      const x0=Math.max(0,x-rad),x1=Math.min(W-1,x+rad);
+  const rad=Math.max(6,Math.round(Math.min(W,H)/22)),m=new Uint8Array(W*H);
+  for(let y=0;y<H;y++){const y0=Math.max(0,y-rad),y1=Math.min(H-1,y+rad);
+    for(let x=0;x<W;x++){const x0=Math.max(0,x-rad),x1=Math.min(W-1,x+rad);
       const a=(x1-x0+1)*(y1-y0+1);
       const s=ii[(y1+1)*IW+x1+1]-ii[y0*IW+x1+1]-ii[(y1+1)*IW+x0]+ii[y0*IW+x0];
-      if(g[y*W+x] < s/a - 10) mask[y*W+x]=1;
-    }
-  }
-  // close gaps between segments
-  const rr=Math.max(1,Math.round(H/90));
-  const dil=new Uint8Array(W*H);
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    if(!mask[y*W+x])continue;
-    for(let dy=-rr;dy<=rr;dy++){const yy=y+dy;if(yy<0||yy>=H)continue;
-      for(let dx=-rr;dx<=rr;dx++){const xx=x+dx;if(xx<0||xx>=W)continue;dil[yy*W+xx]=1;}}
-  }
-  // connected components
-  const lab=new Int32Array(W*H).fill(-1); const comps=[];
-  const st=new Int32Array(W*H);
-  for(let i=0;i<W*H;i++){
-    if(!dil[i]||lab[i]>=0)continue;
-    const id=comps.length; let sp=0; st[sp++]=i; lab[i]=id;
-    let x0=W,x1=0,y0=H,y1=0,n=0,touch=false;
-    while(sp){
-      const q=st[--sp], qx=q%W, qy=(q-qx)/W; n++;
-      if(qx<x0)x0=qx; if(qx>x1)x1=qx; if(qy<y0)y0=qy; if(qy>y1)y1=qy;
-      if(qx===0||qy===0||qx===W-1||qy===H-1) touch=true;
-      if(qx>0 && dil[q-1] && lab[q-1]<0){lab[q-1]=id;st[sp++]=q-1;}
-      if(qx<W-1 && dil[q+1] && lab[q+1]<0){lab[q+1]=id;st[sp++]=q+1;}
-      if(qy>0 && dil[q-W] && lab[q-W]<0){lab[q-W]=id;st[sp++]=q-W;}
-      if(qy<H-1 && dil[q+W] && lab[q+W]<0){lab[q+W]=id;st[sp++]=q+W;}
-    }
-    comps.push({x0,x1,y0,y1,n,touch,w:x1-x0+1,h:y1-y0+1});
-  }
-  // candidates: not touching the border, reasonable size
-  const cands=comps.filter(c=>!c.touch && c.h>=H*0.18 && c.h<=H*0.95 && c.w<=W*0.5 && c.n>H*0.6);
-  if(!cands.length) return null;
-  const ref=cands.reduce((a,b)=>b.h>a.h?b:a), rh=ref.h, cy=(ref.y0+ref.y1)/2;
-
-  const digits=comps.filter(c=>!c.touch && c.h>=rh*0.55 && c.h<=rh*1.5
-      && Math.abs((c.y0+c.y1)/2-cy)<=rh*0.45 && c.w<=rh*1.2)
-    .sort((a,b)=>a.x0-b.x0);
-  if(!digits.length) return null;
-
-  const ys=digits.map(c=>c.y1).sort((a,b)=>a-b);
-  const base=ys[Math.floor(ys.length/2)];
-
-  // decimal points: compact blobs in the UNDILATED mask sitting on the baseline
-  const yLo=Math.max(0,Math.round(base-rh*0.32)), yHi=Math.min(H-1,Math.round(base+rh*0.12));
-  const lab2=new Int32Array(W*H).fill(-1); const dots=[];
-  for(let y=yLo;y<=yHi;y++)for(let x=0;x<W;x++){
-    const i=y*W+x; if(!mask[i]||lab2[i]>=0)continue;
-    let sp=0; st[sp++]=i; lab2[i]=1;
-    let a0=x,a1=x,b0=y,b1=y,n=0;
-    while(sp){
-      const q=st[--sp], qx=q%W, qy=(q-qx)/W; n++;
-      if(qx<a0)a0=qx; if(qx>a1)a1=qx; if(qy<b0)b0=qy; if(qy>b1)b1=qy;
-      const nb=[[qy-1,qx],[qy+1,qx],[qy,qx-1],[qy,qx+1]];
-      for(const [ny,nx] of nb){
-        if(ny<yLo||ny>yHi||nx<0||nx>=W)continue;
-        const k=ny*W+nx; if(mask[k]&&lab2[k]<0){lab2[k]=1;st[sp++]=k;}
-      }
-    }
-    const w=a1-a0+1,h=b1-b0+1;
-    if(h>=rh*0.06 && h<=rh*0.24 && w>=rh*0.06 && w<=rh*0.24
-       && w/h>=0.45 && w/h<=2.2 && n/(w*h)>0.5 && b1>=base-rh*0.22)
-      dots.push({cx:(a0+a1)/2});
-  }
-
-  let out='', ok=true;
-  for(let i=0;i<digits.length;i++){
-    const d=classify(dil,W,digits[i]);
-    if(d===null){ ok=false; out+='?'; } else out+=d;
-    if(i<digits.length-1){
-      const a=(digits[i].x0+digits[i].x1)/2, b=(digits[i+1].x0+digits[i+1].x1)/2;
-      if(dots.some(dd=>dd.cx>a && dd.cx<b)) out+='.';
-    }
-  }
-  return {text:out, ok};
+      if(g[y*W+x]<s/a-off)m[y*W+x]=1;}}
+  return m;
 }
-const SEGMAP={'1111110':'0','0110000':'1','1101101':'2','1111001':'3','0110011':'4',
-              '1011011':'5','1011111':'6','1110000':'7','1111111':'8','1111011':'9'};
-function classify(m,W,c){
-  const w=c.w,h=c.h;
-  if(w/h<0.45) return '1';
-  const on=(xa,xb,ya,yb)=>{
-    const X0=c.x0+Math.round(xa*w),X1=c.x0+Math.round(xb*w);
-    const Y0=c.y0+Math.round(ya*h),Y1=c.y0+Math.round(yb*h);
-    let t=0,k=0;
-    for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){t++;if(m[y*W+x])k++;}
-    return t?k/t:0;
-  };
-  const v=[on(.30,.70,.00,.16),on(.70,1.0,.12,.44),on(.70,1.0,.56,.88),
-           on(.30,.70,.84,1.0),on(.00,.30,.56,.88),on(.00,.30,.12,.44),
-           on(.30,.70,.43,.57)];
-  for(const T of [0.50,0.42,0.58,0.35,0.65]){
+function dilate(m,W,H,r){const d=new Uint8Array(W*H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!m[y*W+x])continue;
+    for(let dy=-r;dy<=r;dy++){const yy=y+dy;if(yy<0||yy>=H)continue;
+      for(let dx=-r;dx<=r;dx++){const xx=x+dx;if(xx<0||xx>=W)continue;d[yy*W+xx]=1;}}}
+  return d;}
+function components(b,W,H,y0b,y1b){
+  const lab=new Uint8Array(W*H),st=new Int32Array(W*H),out=[];
+  const Y0=y0b==null?0:y0b,Y1=y1b==null?H-1:y1b;
+  for(let y=Y0;y<=Y1;y++)for(let x=0;x<W;x++){
+    const i=y*W+x;if(!b[i]||lab[i])continue;
+    let sp=0;st[sp++]=i;lab[i]=1;let a0=x,a1=x,b0=y,b1=y,n=0;
+    while(sp){const q=st[--sp],qx=q%W,qy=(q-qx)/W;n++;
+      if(qx<a0)a0=qx;if(qx>a1)a1=qx;if(qy<b0)b0=qy;if(qy>b1)b1=qy;
+      if(qx>0&&b[q-1]&&!lab[q-1]){lab[q-1]=1;st[sp++]=q-1;}
+      if(qx<W-1&&b[q+1]&&!lab[q+1]){lab[q+1]=1;st[sp++]=q+1;}
+      if(qy>Y0&&b[q-W]&&!lab[q-W]){lab[q-W]=1;st[sp++]=q-W;}
+      if(qy<Y1&&b[q+W]&&!lab[q+W]){lab[q+W]=1;st[sp++]=q+W;}}
+    out.push({x0:a0,x1:a1,y0:b0,y1:b1,n,w:a1-a0+1,h:b1-b0+1});}
+  return out;}
+function slantOf(m,W,c){
+  const cx=(ya,yb)=>{let s=0,t=0;
+    const Y0=c.y0+Math.round(ya*c.h),Y1=c.y0+Math.round(yb*c.h);
+    for(let y=Math.max(0,Y0);y<=Y1;y++)for(let x=c.x0;x<=c.x1;x++)if(m[y*W+x]){s+=x-c.x0;t++;}
+    return t?s/t:null;};
+  const a=cx(0,.22),b=cx(.78,1);
+  if(a==null||b==null)return 0;
+  return Math.max(-.45,Math.min(.45,(a-b)/c.h));}
+function segOn(m,W,H,c,sl,xa,xb,ya,yb){
+  const ym=(c.y0+c.y1)/2;let t=0,k=0;
+  const Y0=Math.max(0,c.y0+Math.round(ya*c.h)),Y1=Math.min(H-1,c.y0+Math.round(yb*c.h));
+  for(let y=Y0;y<=Y1;y++){const off=Math.round(sl*(y-ym));
+    let X0=c.x0+Math.round(xa*c.w)+off,X1=c.x0+Math.round(xb*c.w)+off;
+    X0=Math.max(0,X0);X1=Math.min(W-1,X1);
+    for(let x=X0;x<=X1;x++){t++;if(m[y*W+x])k++;}}
+  return t?k/t:0;}
+const R=0.98;
+const ZONES=[[.28,.72,0,.16],[R-.30,R,.11,.44],[R-.30,R,.56,.89],[.28,.72,.84,1],
+             [1-R,1.30-R,.56,.89],[1-R,1.30-R,.11,.44],[.28,.72,.42,.58]];
+function classify(m,W,H,c){
+  if(c.w/c.h<0.42)return (c.n/(c.w*c.h)>0.45)?'1':null;
+  const sl=slantOf(m,W,c);
+  const v=ZONES.map(z=>segOn(m,W,H,c,sl,z[0],z[1],z[2],z[3]));
+  for(const T of [.50,.42,.58,.35,.64,.30]){
     const d=SEGMAP[v.map(x=>x>T?1:0).join('')];
-    if(d) return d;
-  }
-  return null;
-}
-function cleanNum(t){
-  if(!t) return '';
-  let s=t.replace(/[^0-9.]/g,'');
-  s=s.replace(/^\.+/,'').replace(/\.(?=.*\.)/g,'');
-  return s;
-}
+    if(d)return d;}
+  return null;}
+function groupLines(cs){
+  const n=cs.length,par=[...Array(n).keys()];
+  const find=a=>{while(par[a]!==a){par[a]=par[par[a]];a=par[a];}return a;};
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+    const A=cs[i],B=cs[j];
+    if(Math.min(A.h,B.h)/Math.max(A.h,B.h)<0.62)continue;
+    if(Math.min(A.y1,B.y1)-Math.max(A.y0,B.y0)<0.55*Math.min(A.h,B.h))continue;
+    if(Math.max(A.x0,B.x0)-Math.min(A.x1,B.x1)>1.6*Math.max(A.h,B.h))continue;
+    const a=find(i),b=find(j);if(a!==b)par[b]=a;}
+  const g={};for(let i=0;i<n;i++){const k=find(i);(g[k]=g[k]||[]).push(cs[i]);}
+  return Object.values(g);}
+function tidy(t){
+  if(!t)return '';
+  const u=t.toUpperCase().replace(/\./g,'');
+  if(u==='0L'||u==='OL'||u==='DL')return 'OL';
+  let s=t.replace(/[^0-9.]/g,'').replace(/^\.+/,'');
+  while((s.match(/\./g)||[]).length>1)s=s.replace('.','');
+  return s;}
 
-/* ---------- analyse captured frame ---------- */
-async function analyse(title, cropData, fullData, withUnit, done, textMode){
-  modal(`<h3>${esc(title)}</h3><p class="sh">Reading the display…</p>
+function readPass(gray,W,H,off){
+  const mask=threshold(gray,W,H,off);
+  const dil=dilate(mask,W,H,Math.max(1,Math.round(H/160)));
+  const comps=components(dil,W,H);
+  const cands=comps.filter(c=>c.h>=H*0.05&&c.h<=H*0.80&&c.w<=W*0.45&&c.w>=2&&c.h>=8
+    &&c.w/c.h<=1.45&&c.n>=0.10*c.w*c.h);
+  if(cands.length<2)return null;
+  const groups=groupLines(cands).filter(g=>g.length>=2)
+    .sort((a,b)=>med(b.map(c=>c.h))-med(a.map(c=>c.h)));
+  let best=null;
+  for(const g0 of groups){
+    let g=g0.slice().sort((a,b)=>a.x0-b.x0);
+    const mh0=med(g.map(c=>c.h));
+    // drop stray marks at either end: a digit sits close to its neighbour
+    while(g.length>2){
+      const gaps=[];for(let i=1;i<g.length;i++)gaps.push(g[i].x0-g[i-1].x1);
+      const mg=med(gaps),lim=Math.max(2.2*Math.max(mg,1),0.35*mh0);
+      if(gaps[0]>lim){g=g.slice(1);continue;}
+      if(gaps[gaps.length-1]>lim){g=g.slice(0,-1);continue;}
+      break;
+    }
+    const mh=med(g.map(c=>c.h));
+    if(mh<H*0.07)break;
+    const res=g.map(c=>classify(dil,W,H,c));
+    const ok=res.filter(Boolean).length;
+    if(ok<Math.max(2,Math.floor(0.7*g.length)))continue;
+    const base=Math.round(med(g.map(c=>c.y1)));
+    const dots=findDots(mask,W,H,base,mh);
+    let txt='';
+    for(let i=0;i<g.length;i++){
+      txt+=res[i]||'?';
+      if(i<g.length-1){const a=(g[i].x0+g[i].x1)/2,b=(g[i+1].x0+g[i+1].x1)/2;
+        if(dots.some(d=>d>a&&d<b))txt+='.';}}
+    const sc=mh*ok/g.length;
+    if(!best||sc>best.sc)best={txt,sc,boxes:g,full:ok===g.length};
+  }
+  return best;}
+function findDots(mask,W,H,base,rh){
+  const yLo=Math.max(0,Math.round(base-rh*0.36)),yHi=Math.min(H-1,Math.round(base+rh*0.16));
+  return components(mask,W,H,yLo,yHi).filter(c=>
+    c.h>=rh*0.04&&c.h<=rh*0.26&&c.w>=rh*0.04&&c.w<=rh*0.26&&
+    c.w/c.h>=0.4&&c.w/c.h<=2.4&&c.n/(c.w*c.h)>0.45&&c.y1>=base-rh*0.26)
+    .map(c=>(c.x0+c.x1)/2);}
+const med=a=>{const b=a.slice().sort((x,y)=>x-y);return b[Math.floor(b.length/2)];};
+
+function grayOf(cv){
+  const W=cv.width,H=cv.height,p=cv.getContext('2d').getImageData(0,0,W,H).data;
+  const g=new Float32Array(W*H);
+  for(let i=0,j=0;i<p.length;i+=4,j++)g[j]=p[i]*.299+p[i+1]*.587+p[i+2]*.114;
+  return g;}
+function readCanvas(cv){
+  const W=cv.width,H=cv.height,gray=grayOf(cv);
+  let best=null;
+  for(const off of [9,13,6,18]){
+    const r=readPass(gray,W,H,off);
+    if(r&&r.full){best=r;break;}
+    if(r&&(!best||r.sc>best.sc))best=r;}
+  if(!best)return null;
+  return {text:tidy(best.txt),boxes:best.boxes,full:best.full,W,H};}
+
+/* ===================== scanner ===================== */
+let camStream=null,camLoop=null;
+function stopCam(){if(camLoop){cancelAnimationFrame(camLoop);camLoop=null;}
+  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}}
+const GB={x:0.07,y:0.33,w:0.86,h:0.28};   // guide box, must match .gbox CSS
+function cropGuide(src,sw,sh,scaleH){
+  const cx=Math.round(sw*GB.x),cw=Math.round(sw*GB.w);
+  const cy=Math.round(sh*GB.y),ch=Math.round(sh*GB.h);
+  const s=scaleH?scaleH/ch:1;
+  const c=document.createElement('canvas');
+  c.width=Math.round(cw*s);c.height=Math.round(ch*s);
+  c.getContext('2d').drawImage(src,cx,cy,cw,ch,0,0,c.width,c.height);
+  return c;}
+
+async function openScanner(title,withUnit,done,textMode){
+  modal(`<h3>${esc(title)}</h3><p class="sh">${textMode?'Only what is inside the frame is read':'Hold the frame over the display — it reads by itself'}</p>
+    <div class="camwrap" id="cw"><video id="vid" playsinline muted autoplay></video>
+      <div class="guide"><div class="gbox" id="gb"></div>
+        <div class="live" id="lv"></div><div class="hint" id="hn">fill the frame with the numbers</div></div></div>
+    <button class="shot" id="shot"></button>
+    <div style="height:10px"></div>
+    <button class="opt" id="pick"><span class="ic">🖼️</span><span>Use a photo instead</span></button>`);
+  const v=$('#vid');
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},
+      width:{ideal:1920},height:{ideal:1080}},audio:false});
+    v.srcObject=camStream;await v.play();
+  }catch(e){
+    $('#cw').innerHTML='<div style="color:#fff;padding:24px;text-align:center;font-size:13px">Camera not available here.<br>Use the button below to take or pick a photo.</div>';
+    $('#shot').style.display='none';
+  }
+  const grab=()=>{
+    const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
+    c.getContext('2d').drawImage(v,0,0);return c;};
+  const finish=()=>{
+    if(!v.videoWidth)return;
+    const full=grab();
+    const crop=cropGuide(full,full.width,full.height,null);
+    stopCam();
+    analyse(title,crop.toDataURL('image/jpeg',.92),full.toDataURL('image/jpeg',.85),withUnit,done,textMode);
+  };
+  $('#shot').onclick=finish;
+  $('#pick').onclick=()=>{stopCam();pendCb=f=>analyse(title,f,f,withUnit,done,textMode);
+    $('#fileIn').value='';$('#fileIn').click();};
+
+  if(!textMode && camStream){
+    const votes=[];let t0=0;
+    const tick=ts=>{
+      camLoop=requestAnimationFrame(tick);
+      if(!camStream||!v.videoWidth)return;
+      if(ts-t0<230)return; t0=ts;
+      try{
+        const sc=cropGuide(v,v.videoWidth,v.videoHeight,300);
+        const r=readCanvas(sc);
+        const val=r&&r.full?tidy(r.text):'';
+        if($('#lv'))$('#lv').textContent=val||'';
+        votes.push(val);if(votes.length>7)votes.shift();
+        if(val){
+          const n=votes.filter(x=>x===val).length;
+          if($('#hn'))$('#hn').textContent=n>1?`steady… ${n}/3`:'fill the frame with the numbers';
+          if(n>=3){if($('#gb'))$('#gb').classList.add('lock');setTimeout(finish,120);camLoop&&cancelAnimationFrame(camLoop);camLoop=null;}
+        }
+      }catch(e){}
+    };
+    camLoop=requestAnimationFrame(tick);
+  }
+}
+let pendCb=null;
+$('#fileIn').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f||!pendCb)return;
+  pendCb(await shrink(f,1600));pendCb=null;};
+function shrink(file,max){return new Promise(res=>{const fr=new FileReader();
+  fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height));
+    const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85));};im.src=fr.result;};
+  fr.readAsDataURL(file);});}
+function toCanvas(src,h){return new Promise(res=>{const im=new Image();im.onload=()=>{
+  const s=h/im.height,c=document.createElement('canvas');
+  c.width=Math.max(40,Math.round(im.width*s));c.height=Math.round(im.height*s);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c);};im.src=src;});}
+
+async function analyse(title,cropData,fullData,withUnit,done,textMode){
+  modal(`<h3>${esc(title)}</h3><p class="sh">Reading what was inside the frame…</p>
     <div class="shots"><img src="${cropData}" alt=""></div>
     <div class="bar2"><i id="pb"></i></div><div class="stat" id="st">analysing…</div>`);
-
-  let segVal='';
+  let segVal='',marked='';
   if(!textMode){
     try{
-      const c=await toCanvas(cropData,420);
-      const r=segRead(c);
-      if(r && r.ok && /\d/.test(r.text)) segVal=cleanNum(r.text);
+      const c=await toCanvas(cropData,560);
+      const r=readCanvas(c);
+      if(r&&r.text){segVal=r.text;marked=markup(c,r);}
       if($('#pb'))$('#pb').style.width='45%';
-      if($('#st'))$('#st').textContent='checking with text recognition…';
+      if($('#st'))$('#st').textContent='double-checking…';
     }catch(e){}
   }
-
   let raw='';
   try{
-    const prep=await contrast(cropData, textMode);
-    const o=await Tesseract.recognize(prep,'eng',{
-      logger:m=>{ if($('#st')&&m.status)$('#st').textContent=m.status;
-                  if($('#pb')&&m.progress!=null)$('#pb').style.width=(45+m.progress*55)+'%'; }
-    });
+    const prep=await contrast(cropData,textMode);
+    const o=await Tesseract.recognize(prep,'eng',{logger:m=>{
+      if($('#st')&&m.status)$('#st').textContent=m.status;
+      if($('#pb')&&m.progress!=null)$('#pb').style.width=(45+m.progress*55)+'%';}});
     raw=(o.data.text||'').trim();
   }catch(e){}
-
-  const nums=(raw.match(/\d+(?:[.,]\d+)?/g)||[]).map(s=>s.replace(',','.'))
-              .filter((v,i,a)=>a.indexOf(v)===i).slice(0,6);
-  const best = segVal || (textMode ? raw.split('\n')[0].trim() : (nums[0]||''));
-  const uGuess = /g\s*[ωo]/i.test(raw)?'GΩ' : /k\s*[ωo]/i.test(raw)?'kΩ' : /m\s*[ωo]|meg/i.test(raw)?'MΩ' : 'MΩ';
-
-  modal(`<h3>${esc(title)}</h3><p class="sh">${best?'Check the value, then save':'Nothing readable — type it in'}</p>
-    <div class="shots"><img src="${cropData}" alt=""></div>
-    <div class="readout">
-      <div class="big ${best?'':'none'}">${best?esc(best):'not readable'}</div>
-      <div class="tag">${segVal?'read by the 7-segment reader':(best?'read by text recognition':'try again, closer and level')}</div>
-    </div>
+  const nums=(raw.match(/\d+(?:[.,]\d+)?/g)||[]).map(s=>s.replace(',','.')).filter((v,i,a)=>a.indexOf(v)===i).slice(0,6);
+  const best=segVal||(textMode?raw.split('\n').map(s=>s.trim()).filter(Boolean)[0]||'':(nums[0]||''));
+  const uG=/g\s*[ωo]/i.test(raw)?'GΩ':/k\s*[ωo]/i.test(raw)?'kΩ':'MΩ';
+  modal(`<h3>${esc(title)}</h3><p class="sh">${best?'Check it, then save':'Nothing readable — type it in'}</p>
+    <div class="shots"><img src="${cropData}" alt="">${marked?`<img src="${marked}" alt="">`:''}</div>
+    <div class="readout"><div class="big ${best?'':'none'}">${best?esc(best):'not readable'}</div>
+      <div class="tag">${segVal?'read by the 7-segment reader':(best?'read by text recognition':'try again — fill the frame')}</div></div>
     ${nums.length?`<div class="cands">${nums.map(n=>`<button class="cand" data-v="${n}">${n}</button>`).join('')}</div>`:''}
-    <div class="inrow">
-      <input id="iv" ${textMode?'':'inputmode="decimal"'} value="${esc(best)}" placeholder="value">
-      ${withUnit?`<select id="iu">${UNITS.map(u=>`<option ${u===uGuess?'selected':''}>${u}</option>`).join('')}</select>`:''}
-    </div>
-    <button class="opt prim" id="ok">Save + attach photo</button>
+    <div class="inrow"><input id="iv" ${textMode?'':'inputmode="decimal"'} value="${esc(best)}" placeholder="value">
+      ${withUnit?`<select id="iu">${UNITS.map(u=>`<option ${u===uG?'selected':''}>${u}</option>`).join('')}</select>`:''}</div>
+    <button class="opt go" id="ok">Save + attach photo</button>
     <button class="opt" id="again"><span class="ic">🔄</span><span>Scan again</span></button>`);
-
   document.querySelectorAll('.cand').forEach(b=>b.onclick=()=>{$('#iv').value=b.dataset.v;});
   $('#again').onclick=()=>openScanner(title,withUnit,done,textMode);
-  $('#ok').onclick=()=>{
-    const v=$('#iv').value.trim();
-    const u=$('#iu')?$('#iu').value:null;
+  $('#ok').onclick=()=>{const v=$('#iv').value.trim(),u=$('#iu')?$('#iu').value:null;
     const safe=title.replace(/[^A-Za-z0-9]+/g,'_');
-    done(v,u,{name:`${safe}_${v||'photo'}.jpg`, data:fullData});
-    closeModal();
-    toast(v?`Saved ${v}${u?' '+u:''}`:'Photo attached');
-  };
+    done(v,u,{name:`${safe}_${v||'photo'}.jpg`,data:fullData});
+    closeModal();toast(v?`Saved ${v}${u?' '+u:''}`:'Photo attached');};
 }
-function contrast(src, soft){
-  return new Promise(res=>{
-    const im=new Image();
-    im.onload=()=>{
-      const s=Math.min(3, 900/Math.max(1,im.width));
-      const c=document.createElement('canvas');
-      c.width=Math.round(im.width*s); c.height=Math.round(im.height*s);
-      const x=c.getContext('2d'); x.imageSmoothingQuality='high';
-      x.drawImage(im,0,0,c.width,c.height);
-      const d=x.getImageData(0,0,c.width,c.height), q=d.data;
-      let sum=0;
-      for(let i=0;i<q.length;i+=4){const v=q[i]*.299+q[i+1]*.587+q[i+2]*.114;q[i]=q[i+1]=q[i+2]=v;sum+=v;}
-      if(!soft){
-        const mean=sum/(q.length/4);
-        for(let i=0;i<q.length;i+=4){const v=q[i]<mean*0.93?0:255;q[i]=q[i+1]=q[i+2]=v;}
-      }
-      x.putImageData(d,0,0);
-      res(c.toDataURL('image/png'));
-    };
-    im.src=src;
-  });
-}
+function markup(cv,r){
+  const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;
+  const x=c.getContext('2d');x.drawImage(cv,0,0);
+  x.globalAlpha=.75;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.globalAlpha=1;
+  x.strokeStyle='#2f76f6';x.lineWidth=Math.max(2,c.height/120);
+  r.boxes.forEach(b=>x.strokeRect(b.x0,b.y0,b.w,b.h));
+  return c.toDataURL('image/jpeg',.85);}
+function contrast(src,soft){return new Promise(res=>{const im=new Image();im.onload=()=>{
+  const s=Math.min(3,900/Math.max(1,im.width)),c=document.createElement('canvas');
+  c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+  const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height),q=d.data;let sum=0;
+  for(let i=0;i<q.length;i+=4){const v=q[i]*.299+q[i+1]*.587+q[i+2]*.114;q[i]=q[i+1]=q[i+2]=v;sum+=v;}
+  if(!soft){const mn=sum/(q.length/4);
+    for(let i=0;i<q.length;i+=4){const v=q[i]<mn*0.93?0:255;q[i]=q[i+1]=q[i+2]=v;}}
+  x.putImageData(d,0,0);res(c.toDataURL('image/png'));};im.src=src;});}
 
-/* ============================================================
-   A4 build / export
-   ============================================================ */
+/* ===================== A4 / export ===================== */
 function buildA4(){
-  const r=curRep;
-  const rows = r.loops.map(lp=>`<tr>
-      <td>${esc(lp.id||'')}</td>
-      <td class="n">${lp.r?esc(lp.r)+' Ω':''}</td>
-      <td class="n">${lp.l?esc(lp.l)+' µH':''}</td>
-      <td class="n">${lp.i?esc(lp.i)+' '+esc(lp.iU||''):''}</td>
-    </tr>`).join('');
+  const r=curRep,T=TYPES[curType],cols=T.cols;
+  const rows=r.loops.map(lp=>'<tr>'+cols.map(([k,,kind],i)=>
+    `<td class="${i?'n':''}">${lp[k]?esc(lp[k])+(kind==='unit'&&lp[k+'U']?' '+esc(lp[k+'U']):''):''}</td>`).join('')+'</tr>').join('');
   const names=Object.keys(r.photos||{}).map(k=>r.photos[k].name);
-  const el=document.createElement('div'); el.className='a4';
-  el.innerHTML=`
-    <div class="hd"><h1>Loop Measurement Report</h1><div class="s">${esc(curProj.name)}</div></div>
-    <table class="mt">
-      <tr><th>Location</th><td>${esc(r.location||'')}</td></tr>
-      <tr><th>Date</th><td>${esc(r.date||'')}</td></tr>
-      <tr><th>Notes</th><td>${esc(r.notes||'')}</td></tr>
-    </table>
+  const el=document.createElement('div');el.className='a4';
+  el.innerHTML=`<div class="hd"><h1>${esc(T.title)}</h1><div class="s">${esc(curProj.name)}</div></div>
+    <table class="mt"><tr><th>Location</th><td>${esc(r.location||'')}</td></tr>
+      <tr><th>Date</th><td>${esc(r.date||'')}</td></tr><tr><th>Notes</th><td>${esc(r.notes||'')}</td></tr></table>
     <div style="height:18px"></div>
-    <table class="lp">
-      <tr><th>Loop</th><th class="n">Loop Resistance (Ω)</th><th class="n">Loop Inductance (µH)</th><th class="n">Cable Insulation</th></tr>
-      ${rows}
-    </table>
+    <table class="lp"><tr>${cols.map((c,i)=>`<th class="${i?'n':''}">${esc(c[1])}</th>`).join('')}</tr>${rows}</table>
     ${names.length?`<div class="fo"><b>Attachments:</b><br>${names.map(esc).join('<br>')}</div>`:''}`;
-  $('#a4host').innerHTML=''; $('#a4host').appendChild(el);
-  return el;
-}
-async function snap(scale){
-  const el=buildA4();
+  $('#a4host').innerHTML='';$('#a4host').appendChild(el);return el;}
+async function snap(scale){const el=buildA4();
   const c=await html2canvas(el,{scale:scale||2,backgroundColor:'#ffffff',logging:false});
-  $('#a4host').innerHTML='';
-  return c;
-}
-async function saveThumb(){
-  if(!curRep) return;
-  try{ const c=await snap(0.45); curRep.thumb=c.toDataURL('image/jpeg',.72); save(); }catch(e){}
-}
-function stem(){
-  const l=(curRep.location||'Report').replace(/[^A-Za-z0-9]+/g,'_');
-  return `${l}_${curRep.date||''}`;
-}
-function dl(name,url){const a=document.createElement('a');a.download=name;a.href=url;document.body.appendChild(a);a.click();a.remove();}
+  $('#a4host').innerHTML='';return c;}
+async function saveThumb(){if(!curRep)return;try{curRep.thumb=(await snap(0.45)).toDataURL('image/jpeg',.72);save();}catch(e){}}
+function stem(){return `${(curRep.location||'Report').replace(/[^A-Za-z0-9]+/g,'_')}_${curRep.date||''}`;}
+function dl(n,u){const a=document.createElement('a');a.download=n;a.href=u;document.body.appendChild(a);a.click();a.remove();}
+function isize(s){return new Promise(r=>{const i=new Image();i.onload=()=>r({w:i.width,h:i.height});i.src=s;});}
 
 $('#btnPng').onclick=async()=>{
-  toast('Rendering preview…');
-  const c=await snap(2);
-  curRep.thumb=(await snap(0.45)).toDataURL('image/jpeg',.72); save();
-  dl(stem()+'_preview.png', c.toDataURL('image/png'));
-  toast('Preview PNG saved');
+  modal(`<h3>Preview</h3><p class="sh">Rendering the page…</p><div class="bar2"><i style="width:60%"></i></div>`);
+  const c=await snap(2),url=c.toDataURL('image/png');
+  curRep.thumb=(await snap(0.45)).toDataURL('image/jpeg',.72);save();
+  modal(`<h3>Preview</h3><p class="sh">This is what will be saved</p>
+    <div class="prevbox"><img src="${url}" alt=""></div>
+    <button class="opt go" id="ok">Save this PNG</button>
+    <button class="opt" id="no"><span class="ic">↩︎</span><span>Back to the form</span></button>`);
+  $('#ok').onclick=()=>{dl(stem()+'_preview.png',url);closeModal();toast('Preview PNG saved');};
+  $('#no').onclick=closeModal;
 };
 $('#btnPdf').onclick=async()=>{
-  toast('Building PDF…');
-  const {jsPDF}=window.jspdf;
-  const pdf=new jsPDF({unit:'mm',format:'a4'});
-  const W=210,H=297,M=10;
-  const c=await snap(2);
-  pdf.addImage(c.toDataURL('image/jpeg',.93),'JPEG',0,0,W,Math.min(c.height*(W/c.width),H));
+  modal(`<h3>Preview</h3><p class="sh">Rendering the page…</p><div class="bar2"><i style="width:60%"></i></div>`);
+  const c=await snap(2),url=c.toDataURL('image/png');
   const keys=Object.keys(curRep.photos||{});
-  for(const k of keys){
-    pdf.addPage();
-    pdf.setFontSize(11);
-    pdf.text(`${k} — ${curRep.photos[k].name}`,M,M+4);
-    const s=await isize(curRep.photos[k].data);
-    const f=Math.min((W-2*M)/s.w,(H-2*M-10)/s.h);
-    pdf.addImage(curRep.photos[k].data,'JPEG',M,M+10,s.w*f,s.h*f);
-  }
-  pdf.save(stem()+'_report.pdf');
-  curRep.thumb=(await snap(0.45)).toDataURL('image/jpeg',.72); save();
-  toast(`PDF saved (${1+keys.length} page${keys.length?'s':''})`);
+  curRep.thumb=(await snap(0.45)).toDataURL('image/jpeg',.72);save();
+  modal(`<h3>Preview</h3><p class="sh">Page 1 of ${1+keys.length}${keys.length?' — the rest are the attached photos':''}</p>
+    <div class="prevbox"><img src="${url}" alt=""></div>
+    <button class="opt go" id="ok">Export this PDF</button>
+    <button class="opt" id="no"><span class="ic">↩︎</span><span>Back to the form</span></button>`);
+  $('#no').onclick=closeModal;
+  $('#ok').onclick=async()=>{
+    closeModal();toast('Building PDF…');
+    const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=10;
+    pdf.addImage(c.toDataURL('image/jpeg',.93),'JPEG',0,0,W,Math.min(c.height*(W/c.width),H));
+    for(const k of keys){pdf.addPage();pdf.setFontSize(11);
+      pdf.text(`${k} — ${curRep.photos[k].name}`,M,M+4);
+      const s=await isize(curRep.photos[k].data),f=Math.min((W-2*M)/s.w,(H-2*M-10)/s.h);
+      pdf.addImage(curRep.photos[k].data,'JPEG',M,M+10,s.w*f,s.h*f);}
+    pdf.save(stem()+'_report.pdf');toast(`PDF saved (${1+keys.length} pages)`);
+  };
 };
-function isize(src){return new Promise(r=>{const i=new Image();i.onload=()=>r({w:i.width,h:i.height});i.src=src;});}
 
-/* ============================================================
-   boot
-   ============================================================ */
-load().then(goHome);
+load().then(goTypes);
 </script>
 </body>
 </html>
