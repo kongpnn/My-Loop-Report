@@ -10,6 +10,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
 :root{
   --bg:#eef0f4; --card:#fff; --ink:#10151c; --muted:#7b8696; --line:#dfe4ec;
@@ -169,7 +170,7 @@ table.loops td{padding:0}
 .a4 .ic2 .val.dim{color:#b4bdc9;font-weight:400}
 .a4 h2.sec{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#93a0b1;margin:0 0 11px}
 .a4 table{width:100%;border-collapse:collapse;font-size:14px}
-.a4 thead th{font-size:9.5px;font-weight:800;letter-spacing:.9px;color:#5b6a7d;text-transform:uppercase;
+.a4 thead th{font-size:10.5px;font-weight:800;letter-spacing:.5px;color:#5b6a7d;
   background:#eef3fb;padding:11px 14px;text-align:left;border:0}
 .a4 thead th:first-child{border-radius:9px 0 0 9px}
 .a4 thead th:last-child{border-radius:0 9px 9px 0}
@@ -212,7 +213,7 @@ table.loops td{padding:0}
 
     <div class="actions">
       <button class="btn btn-soft" id="btnPng">Preview &amp; Save PNG</button>
-      <button class="btn btn-green" id="btnPdf">Export Full PDF</button>
+      <button class="btn btn-green" id="btnPdf">Export (PDF + photos)</button>
     </div>
     <div id="photosWrap" style="display:none">
       <div class="sechead"><h2 style="font-size:15px">Attached photos</h2></div>
@@ -366,7 +367,7 @@ function cellMenu(lp,key,label,kind,idx){
     <button class="opt" id="d"><span class="ic">🖼️</span><span>Pick a photo<small>Read a picture already on this phone</small></span></button>
     <button class="opt" id="b"><span class="ic">⌨️</span><span>Type it myself</span></button>
     <button class="opt" id="c"><span class="ic">🗑️</span><span>Clear</span></button>`);
-  const pkey=`${TYPES[curType].name}${lp.id||idx+1}_${label.replace(/[^A-Za-z0-9]+/g,'')}`;
+  const pkey=`${lp.id||('row '+(idx+1))} ${label.replace(/\s*[\u03A9\u00B5VA]+\s*H?$/,'').trim()}`.replace(/\s+/g,' ').trim();
   const fill=(v,u,ph)=>{lp[key]=v;if(u)lp[key+'U']=u;if(ph)curRep.photos[pkey]=ph;save();renderReport();};
   $('#a').onclick=()=>openScanner(title,kind==='unit',fill);
   $('#d').onclick=()=>pickFromDevice(title,kind==='unit',fill);
@@ -663,13 +664,14 @@ async function analyse(title,cropData,fullData,withUnit,done,textMode){
     raw=(o.data.text||'').trim();
   }catch(e){}
   const nums=(raw.match(/\d+(?:[.,]\d+)?/g)||[]).map(s=>s.replace(',','.')).filter((v,i,a)=>a.indexOf(v)===i).slice(0,6);
-  const best=segVal||(textMode?raw.split('\n').map(s=>s.trim()).filter(Boolean)[0]||'':(nums[0]||''));
+  const olSeen=!textMode && /(^|[^A-Z0-9])(OL|0L|DL)([^A-Z0-9]|$)/i.test(raw.replace(/\s+/g,''));
+  const best=segVal||(olSeen?'OL':(textMode?raw.split('\n').map(s=>s.trim()).filter(Boolean)[0]||'':(nums[0]||'')));
   const uG=/g\s*[ωo]/i.test(raw)?'GΩ':/k\s*[ωo]/i.test(raw)?'kΩ':'MΩ';
   modal(`<h3>${esc(title)}</h3><p class="sh">${best?'Check it, then save':'Nothing readable — type it in'}</p>
     <div class="shots"><img src="${cropData}" alt="">${marked?`<img src="${marked}" alt="">`:''}</div>
     <div class="readout"><div class="big ${best?'':'none'}">${best?esc(best):'not readable'}</div>
       <div class="tag">${segVal?'read by the 7-segment reader':(best?'read by text recognition':'try again — fill the frame')}</div></div>
-    ${nums.length?`<div class="cands">${nums.map(n=>`<button class="cand" data-v="${n}">${n}</button>`).join('')}</div>`:''}
+    <div class="cands">${(withUnit?['OL']:[]).concat(nums).map(n=>`<button class="cand" data-v="${n}">${n}</button>`).join('')}</div>
     <div class="inrow"><input id="iv" ${textMode?'':'inputmode="decimal"'} value="${esc(best)}" placeholder="value">
       ${withUnit?`<select id="iu">${UNITS.map(u=>`<option ${u===uG?'selected':''}>${u}</option>`).join('')}</select>`:''}</div>
     <button class="opt go" id="ok">Save + attach photo</button>
@@ -677,8 +679,7 @@ async function analyse(title,cropData,fullData,withUnit,done,textMode){
   document.querySelectorAll('.cand').forEach(b=>b.onclick=()=>{$('#iv').value=b.dataset.v;});
   $('#again').onclick=()=>openScanner(title,withUnit,done,textMode);
   $('#ok').onclick=()=>{const v=$('#iv').value.trim(),u=$('#iu')?$('#iu').value:null;
-    const safe=title.replace(/[^A-Za-z0-9]+/g,'_');
-    done(v,u,{name:`${safe}_${v||'photo'}.jpg`,data:fullData});
+    done(v,u,{name:fileSafe(title)+'.jpg',data:fullData});
     closeModal();toast(v?`Saved ${v}${u?' '+u:''}`:'Photo attached');};
 }
 function markup(cv,r){
@@ -693,8 +694,15 @@ function contrast(src,soft){return new Promise(res=>{const im=new Image();im.onl
   c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
   const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);
   const d=x.getImageData(0,0,c.width,c.height),q=d.data;let sum=0;
-  for(let i=0;i<q.length;i+=4){const v=q[i]*.299+q[i+1]*.587+q[i+2]*.114;q[i]=q[i+1]=q[i+2]=v;sum+=v;}
-  if(!soft){const mn=sum/(q.length/4);
+  if(soft){
+    // coloured text on a coloured sign: the green channel separates red ink from orange paint
+    let lo=255,hi=0;
+    for(let i=0;i<q.length;i+=4){const v=q[i+1];if(v<lo)lo=v;if(v>hi)hi=v;}
+    const sp=Math.max(1,hi-lo);
+    for(let i=0;i<q.length;i+=4){const v=Math.max(0,Math.min(255,(q[i+1]-lo)*255/sp));q[i]=q[i+1]=q[i+2]=v;}
+  }else{
+    for(let i=0;i<q.length;i+=4){const v=q[i]*.299+q[i+1]*.587+q[i+2]*.114;q[i]=q[i+1]=q[i+2]=v;sum+=v;}
+    const mn=sum/(q.length/4);
     for(let i=0;i<q.length;i+=4){const v=q[i]<mn*0.93?0:255;q[i]=q[i+1]=q[i+2]=v;}}
   x.putImageData(d,0,0);res(c.toDataURL('image/png'));};im.src=src;});}
 
@@ -742,6 +750,7 @@ async function snap(scale,el){el=el||buildA4();
   const c=await html2canvas(el,{scale:scale||2,backgroundColor:'#ffffff',logging:false});
   $('#a4host').innerHTML='';return c;}
 async function saveThumb(){if(!curRep)return;try{curRep.thumb=(await snap(0.45)).toDataURL('image/jpeg',.72);save();}catch(e){}}
+function fileSafe(t){return String(t).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()||'photo';}
 function stem(){return `${(curRep.location||'Report').replace(/[^A-Za-z0-9]+/g,'_')}_${curRep.date||''}`;}
 function dl(n,u){const a=document.createElement('a');a.download=n;a.href=u;document.body.appendChild(a);a.click();a.remove();}
 function isize(s){return new Promise(r=>{const i=new Image();i.onload=()=>r({w:i.width,h:i.height});i.src=s;});}
@@ -758,24 +767,41 @@ $('#btnPng').onclick=async()=>{
   $('#no').onclick=closeModal;
 };
 $('#btnPdf').onclick=async()=>{
-  modal(`<h3>Preview</h3><p class="sh">Rendering the page…</p><div class="bar2"><i style="width:60%"></i></div>`);
+  modal(`<h3>Export</h3><p class="sh">Rendering the report…</p><div class="bar2"><i style="width:60%"></i></div>`);
   const c=await snap(2),url=c.toDataURL('image/png');
   const keys=Object.keys(curRep.photos||{});
   curRep.thumb=(await snap(0.45)).toDataURL('image/jpeg',.72);save();
-  modal(`<h3>Preview</h3><p class="sh">Page 1 of ${1+keys.length}${keys.length?' — the rest are the attached photos':''}</p>
-    <div class="prevbox"><img src="${url}" alt=""></div>
-    <button class="opt go" id="ok">Export this PDF</button>
-    <button class="opt" id="no"><span class="ic">↩︎</span><span>Back to the form</span></button>`);
+  const shots=keys.map(k=>`<div style="margin-top:12px">
+      <div style="font-size:11px;font-weight:700;color:var(--muted);margin:0 0 5px 2px">${esc(curRep.photos[k].name)}</div>
+      <img src="${curRep.photos[k].data}" style="width:100%;display:block;border-radius:10px;border:1px solid var(--line)">
+    </div>`).join('');
+  modal(`<h3>Export</h3><p class="sh">A folder named <b>${esc(stem())}</b> with the PDF, the preview and ${keys.length} photo${keys.length===1?'':'s'}</p>
+    <div class="prevbox"><img src="${url}" alt="">${shots}</div>
+    <button class="opt go" id="ok">Export the folder (.zip)</button>
+    <button class="opt" id="pdfonly"><span class="ic">\u{1F4C4}</span><span>Just the PDF</span></button>
+    <button class="opt" id="no"><span class="ic">\u21A9\uFE0E</span><span>Back to the form</span></button>`);
   $('#no').onclick=closeModal;
+  const makePdf=()=>{const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:'mm',format:'a4'});
+    pdf.addImage(c.toDataURL('image/jpeg',.93),'JPEG',0,0,210,297);return pdf;};
+  $('#pdfonly').onclick=()=>{closeModal();makePdf().save(stem()+'.pdf');toast('PDF saved');};
   $('#ok').onclick=async()=>{
-    closeModal();toast('Building PDF…');
-    const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:'mm',format:'a4'}),W=210,H=297;
-    pdf.addImage(c.toDataURL('image/jpeg',.93),'JPEG',0,0,W,H);
-    let i=0;
-    for(const k of keys){i++;pdf.addPage();
-      const pc=await snap(1.6,buildPhotoPage(k,curRep.photos[k],i,keys.length));
-      pdf.addImage(pc.toDataURL('image/jpeg',.9),'JPEG',0,0,W,H);}
-    pdf.save(stem()+'_report.pdf');toast(`PDF saved (${1+keys.length} pages)`);
+    closeModal();toast('Packing the folder…');
+    try{
+      const zip=new JSZip(),folder=zip.folder(stem());
+      folder.file(stem()+'.pdf', makePdf().output('blob'));
+      folder.file(stem()+' preview.png', url.split(',')[1], {base64:true});
+      const used={};
+      for(const k of keys){
+        let n=curRep.photos[k].name;
+        if(used[n]){used[n]++;n=n.replace(/\.jpg$/,'')+' ('+used[n]+').jpg';}else used[n]=1;
+        folder.file(n, curRep.photos[k].data.split(',')[1], {base64:true});
+      }
+      const blob=await zip.generateAsync({type:'blob'});
+      const u=URL.createObjectURL(blob);
+      dl(stem()+'.zip',u);
+      setTimeout(()=>URL.revokeObjectURL(u),8000);
+      toast(`Folder saved — PDF, preview and ${keys.length} photo${keys.length===1?'':'s'}`);
+    }catch(e){toast('Could not build the folder: '+e.message);}
   };
 };
 
