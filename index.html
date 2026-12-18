@@ -353,6 +353,7 @@ function renderReport(){
         b.className='cellv'+(kind==='text'?' idcell':'')+(has?'':' ph');
         b.innerHTML=has?esc(v)+(kind==='unit'&&lp[k+'U']?` <span class="u">${lp[k+'U']}</span>`:'')
                        :'\u2014';
+        if(has&&String(v).length>7)b.style.fontSize='11px';
         b.onclick=()=>cellMenu(lp,k,label,kind,i);
         td.appendChild(b);
       }else{
@@ -378,6 +379,7 @@ function setPill(sel,val,ph,photo){const e=$(sel);e.textContent=val||ph;e.classL
   if(photo){const s=document.createElement('span');s.className='clip';s.textContent='📎';e.appendChild(s);}}
 function fieldFlow(lp,i,ci){
   const cols=TYPES[curType].cols;
+  while(ci<cols.length && cols[ci][0]==='l' && lp._skipL){delete lp._skipL;ci++;}
   if(ci>=cols.length){closeModal();renderReport();toast('Row complete');return;}
   const [k,label,kind]=cols[ci];
   cellMenu(lp,k,label,kind,i,()=>fieldFlow(lp,i,ci+1));
@@ -399,12 +401,14 @@ function cellMenu(lp,key,label,kind,idx,next){
     <button class="opt" id="c"><span class="ic">🗑️</span><span>Clear</span></button>
     ${next?`<button class="opt go" id="n"><span class="ic">➡️</span><span>Skip to the next field</span></button>`:''}`);
   if(next)$('#n').onclick=next;
-  const fill=(v,u,ph)=>{lp[key]=v;if(u)lp[key+'U']=u;
+  const OC='Open Circuit';
+  const spread=v=>{ if(v===OC&&(key==='r'||key==='l')){lp.r=OC;lp.l=OC;lp._skipL=(key==='r');} };
+  const fill=(v,u,ph)=>{lp[key]=v;if(u)lp[key+'U']=u;spread(v);
     if(ph){lp.ph=lp.ph||{};lp.ph[key]=ph;}save();renderReport();};
   $('#a').onclick=()=>openScanner(title,kind==='unit',fill,false,next);
   $('#d').onclick=()=>pickFromDevice(title,kind==='unit',fill,false,next);
   $('#b').onclick=()=>askUnit(title,lp[key],kind==='unit'?(lp[key+'U']||'MΩ'):null,(v,u)=>{
-    lp[key]=v;if(u)lp[key+'U']=u;save();renderReport();},next);
+    lp[key]=v;if(u)lp[key+'U']=u;spread(v);save();renderReport();},next);
   $('#c').onclick=()=>{lp[key]='';if(lp.ph)delete lp.ph[key];save();renderReport();closeModal();};
 }
 $('#fLocation').onclick=()=>{
@@ -483,7 +487,7 @@ function askUnit(t,val,unit,cb,next){
   const sel=unit!==null?`<select id="iu">${UNITS.map(u=>`<option ${u===unit?'selected':''}>${u}</option>`).join('')}</select>`:'';
   const quick=unit!==null
     ? [['OL','over limit \u2014 above the range']]
-    : [['OC','open circuit \u2014 the cable is broken']];
+    : [['Open Circuit','the cable is broken']];
   modal(`<h3>${esc(t)}</h3><p class="sh">Enter the value</p>
     <div class="cands">${quick.map(q=>`<button class="cand" data-v="${q[0]}" title="${q[1]}">${q[0]}</button>`).join('')}</div>
     <div class="inrow"><input id="iv" inputmode="decimal" placeholder="value" value="${esc(val||'')}">${sel}</div>
@@ -749,7 +753,7 @@ async function analyse(title,cropData,fullData,withUnit,done,textMode,next){
     <div class="shots"><img src="${cropData}" alt="">${marked?`<img src="${marked}" alt="">`:''}</div>
     <div class="readout"><div class="big ${best?'':'none'}">${best?esc(best):'not readable'}</div>
       <div class="tag">${segVal?'read by the 7-segment reader':(best?'read by text recognition':'try again — fill the frame')}</div></div>
-    <div class="cands">${(textMode?[]:[withUnit?'OL':'OC']).concat(nums).map(n=>`<button class="cand" data-v="${n}">${n}</button>`).join('')}</div>
+    <div class="cands">${(textMode?[]:[withUnit?'OL':'Open Circuit']).concat(nums).map(n=>`<button class="cand" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>
     <div class="inrow"><input id="iv" ${textMode?'':'inputmode="decimal"'} value="${esc(best)}" placeholder="value">
       ${withUnit?`<select id="iu">${UNITS.map(u=>`<option ${u===uG?'selected':''}>${u}</option>`).join('')}</select>`:''}</div>
     <button class="opt go" id="ok">Save + attach photo</button>
