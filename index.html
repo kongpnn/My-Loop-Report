@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Loop Reporting</title>
+<title>Report Scanner</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js"></script>
@@ -113,6 +113,8 @@ table.loops td{padding:0}
   padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));max-height:93vh;overflow:auto;animation:up .2s ease}
 @keyframes up{from{transform:translateY(24px);opacity:.3}to{transform:none;opacity:1}}
 .msheet h3{margin:0 0 3px;font-size:19px;font-weight:700}
+.bar h1 .title-ic{display:inline-flex;vertical-align:-4px;margin-right:7px}
+.bar h1 .title-ic .svgi{width:21px;height:21px}
 .msheet .sh{margin:0 0 15px;font-size:13px;color:var(--muted)}
 .opt{width:100%;text-align:left;border:0;background:var(--sun);box-shadow:var(--sh-out);border-radius:16px;
   padding:15px 17px;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:13px;font-weight:600;font-size:15px}
@@ -173,51 +175,62 @@ table.loops td{padding:0}
 .toast.on{opacity:1;transform:translateX(-50%)}
 
 #a4host{position:fixed;left:-99999px;top:0}
-.a4{width:794px;height:1123px;background:#fff;font-family:'Inter',sans-serif;color:#0f1620;
+.a4{width:794px;height:1123px;background:#fff;font-family:'Inter',sans-serif;color:#15202b;
   position:relative;overflow:hidden;display:flex;flex-direction:column}
-.a4 .accent{height:7px;background:#2f76f6;flex:none}
-.a4 .body{padding:40px 52px 0;flex:1}
-.a4 .hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:26px}
-.a4 .hd h1{font-size:27px;margin:0 0 5px;letter-spacing:-.8px;font-weight:800;line-height:1.1}
-.a4 .hd .folder{font-size:12.5px;color:#2f76f6;font-weight:700;letter-spacing:.4px}
-.a4 .hd .stamp{text-align:right;font-size:10.5px;color:#93a0b1;font-weight:600;line-height:1.7;
-  border-left:2px solid #e6eaf1;padding-left:14px}
-.a4 .hd .stamp b{display:block;font-size:14px;color:#0f1620;font-weight:700;letter-spacing:-.2px}
-.a4 .info{display:flex;gap:12px;margin-bottom:28px}
-.a4 .ic2{flex:1;background:#f5f7fa;border-radius:12px;padding:13px 16px;min-height:62px}
+.a4 .accent{height:5px;background:#1b3a5c;flex:none}
+.a4 .body{padding:44px 56px 0;flex:1;display:flex;flex-direction:column}
+.a4 .hd{display:flex;justify-content:space-between;align-items:flex-end;
+  padding-bottom:16px;border-bottom:2px solid #1b3a5c;margin-bottom:24px}
+.a4 .hd h1{font-size:25px;margin:0;letter-spacing:-.4px;font-weight:700;line-height:1.15}
+.a4 .hd .folder{font-size:10px;color:#1b3a5c;font-weight:700;letter-spacing:1.6px;
+  text-transform:uppercase;margin-bottom:7px}
+.a4 .hd .stamp{text-align:right;font-size:9px;color:#7b8794;font-weight:700;
+  letter-spacing:1.2px;line-height:1.9;text-transform:uppercase}
+.a4 .hd .stamp b{display:block;font-size:15px;color:#15202b;font-weight:700;
+  letter-spacing:0;text-transform:none}
+.a4 .info{display:flex;gap:0;margin-bottom:30px;border:1px solid #d5dce4}
+.a4 .ic2{flex:1;padding:12px 16px;min-height:58px;border-right:1px solid #d5dce4}
+.a4 .ic2:last-child{border-right:0}
 .a4 .ic2.wide{flex:2}
-.a4 .ic2 .lab{font-size:9px;font-weight:800;color:#93a0b1;letter-spacing:1.3px;margin-bottom:5px}
-.a4 .ic2 .val{font-size:14px;font-weight:600;line-height:1.35;word-break:break-word}
-.a4 .ic2 .val.dim{color:#b4bdc9;font-weight:400}
-.a4 h2.sec{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#93a0b1;margin:0 0 11px}
-.a4 table{width:100%;border-collapse:collapse;font-size:14px}
-.a4 thead th{font-size:10.5px;font-weight:800;letter-spacing:.5px;color:#5b6a7d;
-  background:#eef3fb;padding:11px 14px;text-align:left;border:0}
-.a4 thead th:first-child{border-radius:9px 0 0 9px}
-.a4 thead th:last-child{border-radius:0 9px 9px 0}
+.a4 .ic2 .lab{font-size:8.5px;font-weight:700;color:#7b8794;letter-spacing:1.4px;
+  margin-bottom:6px;text-transform:uppercase}
+.a4 .ic2 .val{font-size:13.5px;font-weight:600;line-height:1.35;word-break:break-word}
+.a4 .ic2 .val.dim{color:#aab4bf;font-weight:400}
+.a4 h2.sec{font-size:9.5px;font-weight:700;letter-spacing:1.8px;color:#1b3a5c;
+  margin:0 0 9px;text-transform:uppercase}
+.a4 table{width:100%;border-collapse:collapse;font-size:13.5px;border:1px solid #c8d2dc}
+.a4 thead th{font-size:9.5px;font-weight:700;letter-spacing:1px;color:#fff;
+  background:#1b3a5c;padding:10px 14px;text-align:left;border:0;text-transform:uppercase}
 .a4 thead th.n{text-align:right}
-.a4 tbody td{padding:13px 14px;border-bottom:1px solid #eceff4;font-weight:600;font-variant-numeric:tabular-nums}
+.a4 tbody td{padding:11px 14px;border-bottom:1px solid #e3e9ef;border-right:1px solid #e3e9ef;
+  font-weight:500;font-variant-numeric:tabular-nums}
+.a4 tbody td:last-child{border-right:0}
+.a4 tbody tr:last-child td{border-bottom:0}
 .a4 tbody td.n{text-align:right}
-.a4 tbody td .u{font-size:10.5px;color:#93a0b1;font-weight:700;margin-left:3px}
-.a4 tbody td.idc{font-weight:800}
-.a4 tbody tr:nth-child(even) td{background:#fafbfd}
-.a4 tbody td.empty{color:#cfd6e0;font-weight:400}
-.a4 .ft{flex:none;padding:14px 52px 20px;display:flex;justify-content:space-between;
-  font-size:9.5px;color:#a8b2c0;font-weight:600;letter-spacing:.3px;border-top:1px solid #eceff4;margin-top:18px}
-.a4 .photo{flex:1;display:flex;align-items:center;justify-content:center;padding:10px 52px 0}
-.a4 .photo img{max-width:100%;max-height:700px;border-radius:12px;border:1px solid #e6eaf1}
+.a4 tbody td .u{font-size:10px;color:#7b8794;font-weight:600;margin-left:4px}
+.a4 tbody td.idc{font-weight:700}
+.a4 tbody tr:nth-child(even) td{background:#f7f9fb}
+.a4 tbody td.empty{color:#c3ccd6;font-weight:400}
+.a4 .sign{margin-top:auto;padding-bottom:26px;display:flex;gap:46px}
+.a4 .sign div{flex:1}
+.a4 .sign .sline{border-bottom:1px solid #9aa6b2;height:40px}
+.a4 .sign .slab{font-size:8.5px;font-weight:700;color:#7b8794;letter-spacing:1.3px;
+  margin-top:7px;text-transform:uppercase}
+.a4 .ft{flex:none;padding:12px 56px 18px;display:flex;justify-content:space-between;
+  font-size:9px;color:#8d98a5;font-weight:600;letter-spacing:.6px;border-top:1px solid #d5dce4}
+.a4 .photo{flex:1;display:flex;align-items:center;justify-content:center;padding:10px 56px 0}
+.a4 .photo img{max-width:100%;max-height:700px;border:1px solid #d5dce4}
 </style>
 </head>
 <body>
 
 <div class="bar">
   <button class="back" id="btnBack" style="display:none">‹</button>
-  <div style="flex:1;min-width:0"><h1 id="barTitle">My Reports</h1><div class="sub" id="barSub">Pick a report type</div></div>
+  <div style="flex:1;min-width:0"><h1 id="barTitle">Loop Inspection</h1><div class="sub" id="barSub">Loading…</div></div>
   <button class="btn btn-soft" id="barAction" style="display:none"></button>
 </div>
 
 <div class="wrap">
-  <div class="view on" id="vTypes"><div class="grid" id="typeGrid"></div></div>
   <div class="view" id="vProj"><div class="grid" id="projGrid"></div></div>
   <div class="view" id="vReps"><div class="grid" id="repGrid"></div></div>
 
@@ -228,7 +241,7 @@ table.loops td{padding:0}
     </div>
     <div class="field"><div class="flab">Notes</div><div class="pill ph" id="fNotes">tap to fill</div></div>
 
-    <div class="sechead"><h2 id="secTitle">Loop Records</h2><button class="btn btn-blue" id="btnAddLoop">Add Loop</button></div>
+    <div class="sechead"><h2 id="secTitle">Measurements</h2><button class="btn btn-blue" id="btnAddLoop">Add Loop</button></div>
     <div class="tscroll"><table class="loops"><thead id="loopHead"></thead><tbody id="loopBody"></tbody></table></div>
     <div class="empty-note" id="loopEmpty">Nothing yet.<br>Tap <b>Add Loop</b> to start.</div>
 
@@ -270,12 +283,14 @@ const ICON={
 function ic(n,sz){return `<svg class="svgi" viewBox="0 0 24 24" width="${sz||22}" height="${sz||22}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]||''}</svg>`;}
 
 /* ===================== storage ===================== */
-let state={types:{loop:[],drip:[]}};
+let state={types:{loop:[]}};
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('loopApp',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function load(){try{const db=await idb();
   const v=await new Promise(r=>{const t=db.transaction('kv').objectStore('kv').get('state');t.onsuccess=()=>r(t.result);t.onerror=()=>r(null);});
-  if(v&&v.types) state=v; else if(v&&v.projects) state={types:{loop:v.projects,drip:[]}};}catch(e){}}
+  if(v&&v.types) state=v; else if(v&&v.projects) state={types:{loop:v.projects}};
+  if(!state.types) state.types={};
+  if(!Array.isArray(state.types.loop)) state.types.loop=[];}catch(e){}}
 let sT;function save(){clearTimeout(sT);sT=setTimeout(async()=>{try{const db=await idb();
   db.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(JSON.stringify(state)),'state');}catch(e){}},250);}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -283,31 +298,19 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600);}
 
-const TYPES={loop:{name:'Loop',icon:'loop',title:'Loop Measurement Report',sec:'Loop Records',add:'Add Loop',
-                   cols:[['id','Loop ID','text'],['r','Loop Resistance Ω','num'],['l','Loop Inductance µH','num'],['i','Cable Insulation','unit']]},
-             drip:{name:'DRIP',icon:'drop',title:'DRIP Measurement Report',sec:'DRIP Records',add:'Add DRIP',
-                   cols:[['id','DRIP ID','text'],['r','Resistance Ω','num'],['l','Voltage V','num'],['i','Insulation','unit']]}};
+const TYPES={loop:{name:'Loop Inspection',icon:'loop',title:'Loop Measurement Report',sec:'Measurements',add:'Add Loop',
+                   cols:[['id','Loop ID','text'],['r','Loop Resistance Ω','num'],['l','Loop Inductance µH','num'],['i','Cable Insulation','unit']]}};
 const UNITS=['Ω','kΩ','MΩ','GΩ'];
+const HOME_TYPE='loop';
 
 /* ===================== navigation ===================== */
 let curType=null,curProj=null,curRep=null;
 function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.remove('on'));$('#'+v).classList.add('on');window.scrollTo(0,0);}
 
 function rememberNav(){state.nav={t:curType,p:curProj&&curProj.id,r:curRep&&curRep.id};save();}
-function goTypes(){curType=curProj=curRep=null;rememberNav();
-  $('#btnBack').style.display='none';$('#barTitle').textContent='My Reports';$('#barSub').textContent='Pick a report type';
-  $('#barAction').style.display='none';
-  const g=$('#typeGrid');g.innerHTML='';
-  for(const k of Object.keys(TYPES)){
-    const n=state.types[k].length,b=document.createElement('button');b.className='pcard';
-    b.innerHTML=`<div class="ic">${ic(TYPES[k].icon,30)}</div><div><div class="nm">${TYPES[k].name}</div>
-      <div class="ct">${n} folder${n===1?'':'s'}</div></div>`;
-    b.onclick=()=>goProjs(k);g.appendChild(b);
-  }
-  show('vTypes');
-}
 function goProjs(k){curType=k;curProj=curRep=null;rememberNav();
-  $('#btnBack').style.display='';$('#barTitle').textContent=TYPES[k].name;
+  $('#btnBack').style.display = (k===HOME_TYPE)?'none':'';
+  $('#barTitle').innerHTML=`<span class="title-ic">${ic(TYPES[k].icon,21)}</span>${esc(TYPES[k].name)}`;
   const n=state.types[k].length;$('#barSub').textContent=n?n+' folder'+(n>1?'s':''):'Tap + to add a folder';
   $('#barAction').style.display='none';
   const g=$('#projGrid');g.innerHTML='';
@@ -327,7 +330,7 @@ function goReps(p){curProj=p;curRep=null;rememberNav();
   $('#barSub').textContent=p.reports.length?p.reports.length+' report'+(p.reports.length>1?'s':''):'Tap + to add a report';
   $('#barAction').style.display='';$('#barAction').textContent='•••';
   $('#barAction').onclick=()=>{
-    modal(`<h3>${esc(p.name)}</h3><p class="sh">Folder options</p>
+    modal(`<h3>${esc(p.name)}</h3><p class="sh">Folder actions</p>
       <button class="opt" id="rn"><span class="ic">✏️</span><span>Rename folder</span></button>
       <button class="opt" id="dl"><span class="ic">${ic('trash')}</span><span>Delete folder<small>removes its ${p.reports.length} report(s)</small></span></button>`);
     $('#rn').onclick=()=>ask('Rename folder','New name','',p.name,nm=>{if(nm){p.name=nm;save();goReps(p);}});
@@ -356,7 +359,7 @@ function goRep(r){curRep=r;rememberNav();
   $('#loopEmpty').innerHTML=`Nothing yet.<br>Tap <b>${TYPES[curType].add}</b> to start.`;
   renderReport();show('vRep');
 }
-$('#btnBack').onclick=()=>{ if(curRep){saveThumb().then(()=>goReps(curProj));} else if(curProj){goProjs(curType);} else goTypes(); };
+$('#btnBack').onclick=()=>{ if(curRep){saveThumb().then(()=>goReps(curProj));} else if(curProj){goProjs(curType);} else if(curType!==HOME_TYPE){goProjs(HOME_TYPE);} };
 
 /* ===================== report form ===================== */
 function renderReport(){
@@ -420,10 +423,10 @@ $('#btnAddLoop').onclick=()=>{
     <button class="opt even" id="lskip"><span class="ic">${ic('next')}</span><span>Add the loop anyway</span></button>`);
   $('#lskip').onclick=reallyAddLoop;
   $('#lfill').onclick=()=>{
-    modal(`<h3>Location</h3><p class="sh">How do you want to fill it?</p>
-      <button class="opt" id="a"><span class="ic">${ic('camera')}</span><span>Scan text<small>Only what is inside the frame is read</small></span></button>
+    modal(`<h3>Location</h3><p class="sh">How do you want to fill this in?</p>
+      <button class="opt" id="a"><span class="ic">${ic('camera')}</span><span>Scan with camera<small>Only what is inside the frame is used</small></span></button>
       <button class="opt" id="d"><span class="ic">${ic('image')}</span><span>Pick a photo</span></button>
-      <button class="opt" id="b"><span class="ic">${ic('keyboard')}</span><span>Type it myself</span></button>`);
+      <button class="opt" id="b"><span class="ic">${ic('keyboard')}</span><span>Type it in myself</span></button>`);
     const done=(v,u,ph)=>{curRep.location=v;if(ph)curRep.photos['Location']=ph;save();renderReport();};
     $('#a').onclick=()=>openScanner('Location',false,done,true,reallyAddLoop);
     $('#d').onclick=()=>pickFromDevice('Location',false,done,true,reallyAddLoop);
@@ -435,10 +438,10 @@ $('#btnAddLoop').onclick=()=>{
 function cellMenu(lp,key,label,kind,idx,next){
   const title=`${label.replace(/\s*[ΩµVA].*$/,'').trim()} — ${lp.id||'no Loop ID'}`;
   if(kind==='text'){ask(label,'Type it in','e.g. 11',lp[key],v=>{lp[key]=v;save();renderReport();},next);return;}
-  modal(`<h3>${esc(title)}</h3><p class="sh">How do you want to fill it?</p>
-    <button class="opt" id="a"><span class="ic">${ic('camera')}</span><span>Scan the meter<small>Hold the frame over the display</small></span></button>
-    <button class="opt" id="d"><span class="ic">${ic('image')}</span><span>Pick a photo<small>Read a picture already on this phone</small></span></button>
-    <button class="opt" id="b"><span class="ic">${ic('keyboard')}</span><span>Type it myself</span></button>
+  modal(`<h3>${esc(title)}</h3><p class="sh">How do you want to fill this in?</p>
+    <button class="opt" id="a"><span class="ic">${ic('camera')}</span><span>Scan the meter<small>Hold the frame over the screen</small></span></button>
+    <button class="opt" id="d"><span class="ic">${ic('image')}</span><span>Pick a photo<small>Use a photo from this phone</small></span></button>
+    <button class="opt" id="b"><span class="ic">${ic('keyboard')}</span><span>Type it in myself</span></button>
     <button class="opt" id="c"><span class="ic">${ic('trash')}</span><span>Clear</span></button>
     ${next?`<button class="opt go" id="n"><span class="ic">${ic('next')}</span><span>Skip to the next field</span></button>`:''}`);
   if(next)$('#n').onclick=next;
@@ -454,10 +457,10 @@ function cellMenu(lp,key,label,kind,idx,next){
   $('#c').onclick=()=>{lp[key]='';if(lp.ph)delete lp.ph[key];save();renderReport();closeModal();};
 }
 $('#fLocation').onclick=()=>{
-  modal(`<h3>Location</h3><p class="sh">How do you want to fill it?</p>
-    <button class="opt" id="a"><span class="ic">${ic('camera')}</span><span>Scan text<small>Only what is inside the frame is read</small></span></button>
-    <button class="opt" id="d"><span class="ic">${ic('image')}</span><span>Pick a photo<small>Read a picture already on this phone</small></span></button>
-    <button class="opt" id="b"><span class="ic">${ic('keyboard')}</span><span>Type it myself</span></button>
+  modal(`<h3>Location</h3><p class="sh">How do you want to fill this in?</p>
+    <button class="opt" id="a"><span class="ic">${ic('camera')}</span><span>Scan with camera<small>Only what is inside the frame is used</small></span></button>
+    <button class="opt" id="d"><span class="ic">${ic('image')}</span><span>Pick a photo<small>Use a photo from this phone</small></span></button>
+    <button class="opt" id="b"><span class="ic">${ic('keyboard')}</span><span>Type it in myself</span></button>
     <button class="opt" id="c"><span class="ic">${ic('trash')}</span><span>Clear</span></button>`);
   const fillLoc=(v,u,ph)=>{curRep.location=v;if(ph)curRep.photos['Location']=ph;save();renderReport();};
   $('#a').onclick=()=>openScanner('Location',false,fillLoc,true);
@@ -767,9 +770,9 @@ function toCanvas(src,h){return new Promise(res=>{const im=new Image();im.onload
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c);};im.src=src;});}
 
 async function analyse(title,cropData,fullData,withUnit,done,textMode,next){
-  modal(`<h3>${esc(title)}</h3><p class="sh">Reading what was inside the frame…</p>
+  modal(`<h3>${esc(title)}</h3><p class="sh">Reading the numbers…</p>
     <div class="shots"><img src="${cropData}" alt=""></div>
-    <div class="bar2"><i id="pb"></i></div><div class="stat" id="st">analysing…</div>`);
+    <div class="bar2"><i id="pb"></i></div><div class="stat" id="st">reading the photo…</div>`);
   let segVal='',marked='';
   if(!textMode){
     try{
@@ -849,7 +852,7 @@ function buildA4(){
       const u=(kind==='unit'&&lp[k+'U'])?` <span class="u">${esc(lp[k+'U'])}</span>`:'';
       return `<td class="${i?'n':'idc'}">${esc(fmt(v))}${u}</td>`;
     }).join('')+'</tr>').join('')
-    : `<tr><td class="empty" colspan="${cols.length}" style="text-align:center;padding:30px">no records</td></tr>`;
+    : `<tr><td class="empty" colspan="${cols.length}" style="text-align:center;padding:30px">nothing added yet</td></tr>`;
   const inner=`<div class="body">
     <div class="hd">
       <div><div class="folder">${esc(curProj.name).toUpperCase()}</div><h1>${esc(T.title)}</h1></div>
@@ -864,6 +867,11 @@ function buildA4(){
     <h2 class="sec">${esc(T.sec).toUpperCase()}</h2>
     <table><thead><tr>${cols.map((c,i)=>`<th class="${i?'n':''}">${esc(c[1])}</th>`).join('')}</tr></thead>
       <tbody>${rows}</tbody></table>
+    <div class="sign">
+      <div><div class="sline"></div><div class="slab">Measured by</div></div>
+      <div><div class="sline"></div><div class="slab">Signature</div></div>
+      <div><div class="sline"></div><div class="slab">Checked by</div></div>
+    </div>
   </div>`;
   return a4Shell(inner, T.title, r.date||'');}
 function buildPhotoPage(key,photo,idx,total){
@@ -927,7 +935,7 @@ async function shareOne(which){
 function shareMenu(){
   const n=allPhotos().length;
   modal(`<h3>Share</h3><p class="sh" id="shStatus">${shareKit&&shareKit.ready?'ready to send':'preparing\u2026'}</p>
-    <button class="opt even" id="s1"><span class="ic">${ic('image')}</span><span>Share preview image</span></button>
+    <button class="opt even" id="s1"><span class="ic">${ic('image')}</span><span>Share the picture</span></button>
     <button class="opt even" id="s2"><span class="ic">${ic('doc')}</span><span>Share PDF</span></button>
     <button class="opt even" id="s3"><span class="ic">${ic('box')}</span><span>Share PDF + ${n} photo${n===1?'':'s'}</span></button>
     <button class="opt even" id="s0"><span class="ic">${ic('back')}</span><span>Back</span></button>`);
@@ -962,7 +970,7 @@ async function shareFiles(files,title){
   return false;
 }
 async function shareReport(){
-  modal(`<h3>Share</h3><p class="sh">Preparing the report\u2026</p><div class="bar2"><i style="width:60%"></i></div>`);
+  modal(`<h3>Share</h3><p class="sh">Making your report\u2026</p><div class="bar2"><i style="width:60%"></i></div>`);
   try{
     const c=await snap(2);
     curRep.thumb=(await snap(0.45)).toDataURL('image/jpeg',.72);save();
@@ -976,7 +984,7 @@ async function shareReport(){
   }catch(e){closeModal();toast('Could not share: '+e.message);}
 }
 async function savePhotoFlow(){
-  modal(`<h3>Preview</h3><p class="sh">Rendering the page…</p><div class="bar2"><i style="width:60%"></i></div>`);
+  modal(`<h3>Preview</h3><p class="sh">Making the page…</p><div class="bar2"><i style="width:60%"></i></div>`);
   const c=await snap(2),url=c.toDataURL('image/png');
   curRep.thumb=(await snap(0.45)).toDataURL('image/jpeg',.72);save();
   modal(`<h3>Preview</h3><p class="sh">This is what will be saved</p>
@@ -991,7 +999,7 @@ async function savePhotoFlow(){
   $('#no').onclick=closeModal;
 };
 async function exportFlow(){
-  modal(`<h3>Export</h3><p class="sh">Rendering the report…</p><div class="bar2"><i style="width:60%"></i></div>`);
+  modal(`<h3>Export</h3><p class="sh">Making your report…</p><div class="bar2"><i style="width:60%"></i></div>`);
   const c=await snap(2),url=c.toDataURL('image/png');
   const ps=allPhotos(),keys=ps;
   curRep.thumb=(await snap(0.45)).toDataURL('image/jpeg',.72);save();
@@ -1001,8 +1009,8 @@ async function exportFlow(){
     </div>`).join('');
   modal(`<h3>Export</h3><p class="sh">A folder named <b>${esc(stem())}</b> with the PDF, the preview and ${keys.length} photo${keys.length===1?'':'s'}</p>
     <div class="prevbox"><img src="${url}" alt="">${shots}</div>
-    <button class="opt go" id="ok">Export the folder (.zip)</button>
-    <button class="opt" id="pdfonly"><span class="ic">\u{1F4C4}</span><span>Just the PDF</span></button>
+    <button class="opt go" id="ok">Download everything (.zip)</button>
+    <button class="opt" id="pdfonly"><span class="ic">\u{1F4C4}</span><span>PDF only</span></button>
     <button class="opt" id="no"><span class="ic">\u21A9\uFE0E</span><span>Back to the form</span></button>`);
   $('#no').onclick=closeModal;
   const makePdf=()=>{const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:'mm',format:'a4'});
@@ -1043,8 +1051,9 @@ load().then(()=>{
       goProjs(n.t);return;
     }
   }catch(e){}
-  goTypes();
+  goProjs('loop');
 });
 </script>
+
 </body>
 </html>
