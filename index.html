@@ -258,7 +258,7 @@ table.loops td{padding:0}
       <div class="field" style="flex:2"><div class="flab">Location</div><label class="pill inp"><input id="fLocation" placeholder="tap to type" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><span class="clip" id="locClip" hidden></span><button type="button" class="pillcam" id="locCam" aria-label="Scan or pick a photo" title="Scan or pick a photo"></button></label></div>
       <div class="field"><div class="flab">Date</div><label class="pill inp dpill"><span id="fDateTxt" class="ph">tap to pick</span><input type="date" id="fDate" aria-label="Date"></label></div>
     </div>
-    <div class="field"><div class="flab">Notes</div><label class="pill inp"><input id="fNotes" placeholder="tap to type" autocomplete="off" enterkeyhint="done"></label></div>
+    <div class="field"><div class="flab">Notes</div><label class="pill inp"><input id="fNotes" placeholder="tap to type" autocomplete="off" enterkeyhint="done"><button type="button" class="pillcam" id="notesCam" aria-label="Take a photo for the notes" title="Take a photo for the notes"></button></label></div>
 
     <div class="sechead"><h2 id="secTitle">Measurements</h2><button class="btn btn-blue" id="btnAddLoop">Add Loop</button></div>
     <div class="tscroll"><table class="loops"><thead id="loopHead"></thead><tbody id="loopBody"></tbody></table></div>
@@ -575,6 +575,20 @@ $('#locCam').onclick=e=>{
   if(hasPh)$('#c').onclick=()=>{delete curRep.photos['Location'];save();renderReport();closeModal();};
 };
 $('#locClip').innerHTML=ic('clip',15);
+/* Notes photo: camera opens straight away, photo is named Note 1, Note 2 … */
+$('#notesCam').innerHTML=ic('camera',19);
+$('#notesCam').onclick=e=>{
+  e.preventDefault();e.stopPropagation();
+  const r=curRep;
+  const n=1+Math.max(0,...Object.keys(r.photos||{}).map(k=>(/^Note (\d+)$/.exec(k)||[])[1]|0));
+  const name='Note '+n;
+  pendCb=data=>{
+    r.photos=r.photos||{};r.photos[name]={name:name+'.jpg',data};
+    const t=(r.notes||'').trim();
+    r.notes=t?(t.replace(/[,\s]+$/,'')+', '+name):name;
+    save();if(curRep===r)renderReport();toast(name+' attached');};
+  $('#fileIn').value='';$('#fileIn').click();   // opens the camera inside the same tap
+};
 const blurOnEnter=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}};
 $('#fLocation').oninput=e=>{curRep.location=e.target.value;save();};
 $('#fLocation').onchange=e=>{curRep.location=e.target.value.trim();e.target.value=curRep.location;save();};
