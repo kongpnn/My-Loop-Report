@@ -62,6 +62,15 @@ button{font:inherit;color:inherit}
   display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:500}
 .pill.ph{color:#aeb7c4;font-weight:400}
 .pill .clip{margin-left:auto;display:flex;color:var(--muted)}
+.pill .clip[hidden]{display:none}
+.pill.inp{padding:0 5px 0 15px;cursor:text}
+.pill.inp input{flex:1;min-width:0;border:0;background:transparent;outline:0;font:inherit;font-size:15px;
+  font-weight:500;color:inherit;padding:13px 0;-webkit-appearance:none;appearance:none}
+.pill.inp input::placeholder{color:#aeb7c4;font-weight:400}
+.pill.inp input[type=date]{min-height:20px;text-align:left}
+.pillcam{flex:0 0 auto;border:0;background:transparent;width:38px;height:38px;display:grid;place-items:center;
+  color:#10151c;cursor:pointer;border-radius:11px}
+.pillcam:active{box-shadow:var(--sh-in)}
 
 .sechead{display:flex;align-items:center;gap:10px;margin:22px 0 12px}
 .sechead h2{font-size:17px;margin:0;font-weight:700;flex:1}
@@ -80,18 +89,24 @@ table.loops th{font-size:11px;font-weight:700;color:var(--muted);text-align:cent
   line-height:1.3;vertical-align:bottom}
 table.loops th.idc{text-align:left;padding-left:8px}
 table.loops td{padding:0}
-.cellv{background:var(--sun);border-radius:10px;box-shadow:var(--sh-in);height:32px;margin:7px 0;width:100%;border:0;
-  display:flex;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:14px;
-  font-variant-numeric:tabular-nums;padding:0 8px;cursor:pointer;text-align:center;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cellv{background:var(--sun);border-radius:10px;box-shadow:var(--sh-in);height:36px;margin:7px 0;width:100%;border:0;
+  display:flex;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:14px;
+  font-variant-numeric:tabular-nums;padding:0 6px;cursor:text;text-align:center;box-sizing:border-box}
+.cellv input{flex:1;min-width:0;width:100%;border:0;background:transparent;outline:0;font:inherit;color:inherit;
+  text-align:center;padding:0;height:100%;-webkit-appearance:none;appearance:none}
+.cellv input::placeholder{color:#b9c1cd;font-weight:400}
+.cellv:focus-within{box-shadow:var(--sh-in),0 0 0 2px rgba(47,118,246,.55)}
+.cellv select{flex:0 0 auto;border:0;background:transparent;font:inherit;font-size:11px;font-weight:700;
+  color:var(--blue);padding:0;outline:0;-webkit-appearance:none;appearance:none;cursor:pointer}
 .cellv .u{font-size:10.5px;color:var(--muted);font-weight:600}
-.cellv.idcell{justify-content:flex-start;padding-left:11px;text-align:left}
+.cellv.idcell{justify-content:flex-start;padding-left:11px}
+.cellv.idcell input{text-align:left}
+.rowbtns{display:flex;gap:6px}
+.camrow{width:30px;height:36px;display:grid;place-items:center;border:0;border-radius:9px;background:var(--sun);
+  box-shadow:var(--sh-out);cursor:pointer;color:#10151c;margin:7px 0}
+.camrow:active{box-shadow:var(--sh-in)}
 .cellv.ph{color:#b9c1cd;font-weight:400}
-.cellplus{width:100%;height:32px;margin:7px 0;border:0;border-radius:10px;cursor:pointer;
-  background:linear-gradient(180deg,#4d8bff,#2f76f6);color:#fff;font-size:16px;font-weight:400;
-  box-shadow:0 4px 10px rgba(47,118,246,.3);display:grid;place-items:center;line-height:1}
-.cellplus:active{transform:translateY(1px)}
-.delrow{width:30px;height:32px;display:grid;place-items:center;border:0;border-radius:9px;background:var(--sun);box-shadow:var(--sh-out);
+.delrow{width:30px;height:36px;display:grid;place-items:center;border:0;border-radius:9px;background:var(--sun);box-shadow:var(--sh-out);
   cursor:pointer;color:#d2495c;font-size:14px}
 
 .actions{display:flex;gap:11px;margin:24px 0 10px;flex-wrap:wrap}
@@ -236,10 +251,10 @@ table.loops td{padding:0}
 
   <div class="view" id="vRep">
     <div class="frow">
-      <div class="field" style="flex:2"><div class="flab">Location</div><div class="pill ph" id="fLocation">tap to fill</div></div>
-      <div class="field"><div class="flab">Date</div><div class="pill ph" id="fDate">tap to fill</div></div>
+      <div class="field" style="flex:2"><div class="flab">Location</div><label class="pill inp"><input id="fLocation" placeholder="tap to type" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><span class="clip" id="locClip" hidden></span><button type="button" class="pillcam" id="locCam" aria-label="Scan or pick a photo" title="Scan or pick a photo"></button></label></div>
+      <div class="field"><div class="flab">Date</div><label class="pill inp"><input type="date" id="fDate"></label></div>
     </div>
-    <div class="field"><div class="flab">Notes</div><div class="pill ph" id="fNotes">tap to fill</div></div>
+    <div class="field"><div class="flab">Notes</div><label class="pill inp"><input id="fNotes" placeholder="tap to type" autocomplete="off" enterkeyhint="done"></label></div>
 
     <div class="sechead"><h2 id="secTitle">Measurements</h2><button class="btn btn-blue" id="btnAddLoop">Add Loop</button></div>
     <div class="tscroll"><table class="loops"><thead id="loopHead"></thead><tbody id="loopBody"></tbody></table></div>
@@ -364,115 +379,126 @@ $('#btnBack').onclick=()=>{ if(curRep){saveThumb().then(()=>goReps(curProj));} e
 /* ===================== report form ===================== */
 function renderReport(){
   const r=curRep,cols=TYPES[curType].cols;
-  setPill('#fLocation',r.location,'tap to fill',r.photos['Location']);
-  setPill('#fDate',r.date,'tap to fill');
-  setPill('#fNotes',r.notes,'tap to fill');
+  $('#fLocation').value=r.location||'';
+  $('#locClip').hidden=!r.photos['Location'];
+  $('#fDate').value=r.date||'';
+  $('#fNotes').value=r.notes||'';
   $('#loopHead').innerHTML='<tr>'+cols.map((c,i)=>`<th class="${i===0?'idc':''}">${esc(c[1])}</th>`).join('')+'<th></th></tr>';
   const B=$('#loopBody');B.innerHTML='';
   r.loops.forEach((lp,i)=>{
     const tr=document.createElement('tr');
-    cols.forEach(([k,label,kind])=>{
+    cols.forEach(([k,label,kind],ci)=>{
       const td=document.createElement('td');
-      const v=lp[k],has=v!==''&&v!=null;
-      if(has||kind==='text'){
-        const b=document.createElement('button');
-        b.className='cellv'+(kind==='text'?' idcell':'')+(has?'':' ph');
-        b.innerHTML=has?esc(v)+(kind==='unit'&&lp[k+'U']?` <span class="u">${lp[k+'U']}</span>`:'')
-                       :'\u2014';
-        if(has&&String(v).length>7)b.style.fontSize='11px';
-        b.onclick=()=>cellMenu(lp,k,label,kind,i);
-        td.appendChild(b);
-      }else{
-        const b=document.createElement('button');b.className='cellplus';b.textContent='+';
-        b.onclick=()=>cellMenu(lp,k,label,kind,i);
-        td.appendChild(b);
+      const w=document.createElement('label');
+      w.className='cellv'+(kind==='text'?' idcell':'');
+      const inp=document.createElement('input');
+      inp.value=lp[k]==null?'':lp[k];
+      inp.placeholder=kind==='text'?'ID':'\u2014';
+      inp.inputMode=kind==='text'?'text':'decimal';
+      inp.enterKeyHint='next';inp.autocomplete='off';inp.spellcheck=false;
+      inp.setAttribute('autocorrect','off');inp.setAttribute('aria-label',label);
+      inp.className='cin';
+      inp.oninput=()=>{lp[k]=inp.value;save();};
+      inp.onchange=()=>{const v=kind==='text'?inp.value.trim():normVal(inp.value.trim());
+        lp[k]=v;inp.value=v;save();};
+      inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();focusNextCell(inp);}};
+      w.appendChild(inp);
+      if(kind==='unit'){
+        const sel=document.createElement('select');sel.setAttribute('aria-label','Unit');
+        sel.innerHTML=UNITS.map(u=>`<option>${u}</option>`).join('');
+        sel.value=lp[k+'U']||'M\u03a9';
+        sel.onchange=()=>{lp[k+'U']=sel.value;save();};
+        w.appendChild(sel);
       }
+      td.appendChild(w);
       tr.appendChild(td);
     });
     const td=document.createElement('td');
+    const rb=document.createElement('div');rb.className='rowbtns';
+    const cam=document.createElement('button');cam.className='camrow';cam.innerHTML=ic('camera',17);
+    cam.title='Scan or pick a photo';cam.setAttribute('aria-label','Scan or pick a photo');
+    cam.onclick=()=>rowScanMenu(lp);
+    rb.appendChild(cam);
     const d=document.createElement('button');d.className='delrow';d.innerHTML=ic('close',15);
     d.onclick=()=>{
       const n=loopPhotoCount(lp);
       const who=lp.id?lp.id:'this loop';
       confirmBox('Delete '+who, n?`Its ${n} photo${n>1?'s':''} will be removed too.`:'This row will be removed.',
         'Delete '+who, ()=>{curRep.loops.splice(i,1);save();renderReport();});};
-    td.appendChild(d);tr.appendChild(td);B.appendChild(tr);
+    rb.appendChild(d);td.appendChild(rb);tr.appendChild(td);B.appendChild(tr);
   });
   $('#loopEmpty').style.display=r.loops.length?'none':'';
   renderPhotos();
 }
-function setPill(sel,val,ph,photo){const e=$(sel);e.textContent=val||ph;e.classList.toggle('ph',!val);
-  if(photo){const s=document.createElement('span');s.className='clip';s.innerHTML=ic('clip',15);e.appendChild(s);}}
-function fieldFlow(lp,i,ci){
-  const cols=TYPES[curType].cols;
-  while(ci<cols.length && cols[ci][0]==='l' && lp._skipL){delete lp._skipL;ci++;}
-  if(ci>=cols.length){closeModal();renderReport();toast('Row complete');return;}
-  const [k,label,kind]=cols[ci];
-  cellMenu(lp,k,label,kind,i,()=>fieldFlow(lp,i,ci+1));
+const OC='Open Circuit';
+const normVal=v=>/^[0-9][0-9.,]*$/.test(v)?v.replace(/,/g,'.'):v;
+function focusNextCell(inp){
+  const all=[...document.querySelectorAll('#loopBody input.cin')];
+  const n=all[all.indexOf(inp)+1];
+  if(n){n.focus();n.select&&n.select();}else inp.blur();
 }
 function reallyAddLoop(){
   const lp={id:'',r:'',l:'',i:'',iU:'MΩ',ph:{}};
   curRep.loops.push(lp);save();renderReport();
-  setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}),60);
-  fieldFlow(lp,curRep.loops.length-1,0);
+  // focus inside the same tap so the iPhone keyboard opens right away
+  const el=document.querySelector('#loopBody tr:last-child input.cin');
+  if(el){el.focus();el.scrollIntoView({block:'center',behavior:'smooth'});}
 }
 $('#btnAddLoop').onclick=()=>{
   if(curRep.location&&curRep.location.trim()){reallyAddLoop();return;}
   modal(`<h3>Location is empty</h3><p class="sh">Fill it in now so it is not forgotten when the report goes out</p>
     <button class="opt even" id="lfill"><span class="ic">${ic('pin')}</span><span>Fill in Location now</span></button>
     <button class="opt even" id="lskip"><span class="ic">${ic('next')}</span><span>Add the loop anyway</span></button>`);
-  $('#lskip').onclick=reallyAddLoop;
-  $('#lfill').onclick=()=>{
-    modal(`<h3>Location</h3><p class="sh">How do you want to fill this in?</p>
-      <button class="opt" id="a"><span class="ic">${ic('camera')}</span><span>Scan with camera<small>Only what is inside the frame is used</small></span></button>
-      <button class="opt" id="d"><span class="ic">${ic('image')}</span><span>Pick a photo</span></button>
-      <button class="opt" id="b"><span class="ic">${ic('keyboard')}</span><span>Type it in myself</span></button>`);
-    const done=(v,u,ph)=>{curRep.location=v;if(ph)curRep.photos['Location']=ph;save();renderReport();};
-    $('#a').onclick=()=>openScanner('Location',false,done,true,reallyAddLoop);
-    $('#d').onclick=()=>pickFromDevice('Location',false,done,true,reallyAddLoop);
-    $('#b').onclick=()=>ask('Location','Where was this measured?','e.g. A12 12.123 R DS',curRep.location,
-      v=>{curRep.location=v;save();renderReport();},reallyAddLoop);
-  };
+  $('#lskip').onclick=()=>{closeModal();reallyAddLoop();};
+  $('#lfill').onclick=()=>{closeModal();const l=$('#fLocation');l.focus();l.scrollIntoView({block:'center'});};
 };
 
-function cellMenu(lp,key,label,kind,idx,next){
-  const title=`${label.replace(/\s*[ΩµVA].*$/,'').trim()} — ${lp.id||'no Loop ID'}`;
-  if(kind==='text'){ask(label,'Type it in','e.g. 11',lp[key],v=>{lp[key]=v;save();renderReport();},next);return;}
-  modal(`<h3>${esc(title)}</h3><p class="sh">How do you want to fill this in?</p>
-    <button class="opt" id="a"><span class="ic">${ic('camera')}</span><span>Scan the meter<small>Hold the frame over the screen</small></span></button>
-    <button class="opt" id="d"><span class="ic">${ic('image')}</span><span>Pick a photo<small>Use a photo from this phone</small></span></button>
-    <button class="opt" id="b"><span class="ic">${ic('keyboard')}</span><span>Type it in myself</span></button>
-    <button class="opt" id="c"><span class="ic">${ic('trash')}</span><span>Clear</span></button>
-    ${next?`<button class="opt go" id="n"><span class="ic">${ic('next')}</span><span>Skip to the next field</span></button>`:''}`);
-  if(next)$('#n').onclick=next;
-  const OC='Open Circuit';
-  const norm=v=>/^[0-9][0-9.,]*$/.test(v)?v.replace(/,/g,'.'):v;
-  const spread=v=>{ if(v===OC&&(key==='r'||key==='l')){lp.r=OC;lp.l=OC;lp._skipL=(key==='r');} };
-  const fill=(v0,u,ph)=>{const v=norm(v0);lp[key]=v;if(u)lp[key+'U']=u;spread(v);
-    if(ph){lp.ph=lp.ph||{};lp.ph[key]=ph;}save();renderReport();};
-  $('#a').onclick=()=>openScanner(title,kind==='unit',fill,false,next);
-  $('#d').onclick=()=>pickFromDevice(title,kind==='unit',fill,false,next);
-  $('#b').onclick=()=>askUnit(title,lp[key],kind==='unit'?(lp[key+'U']||'MΩ'):null,(v0,u)=>{
-    const v=norm(v0);lp[key]=v;if(u)lp[key+'U']=u;spread(v);save();renderReport();},next);
-  $('#c').onclick=()=>{lp[key]='';if(lp.ph)delete lp.ph[key];save();renderReport();closeModal();};
+/* camera/photo only: typing happens straight in the table */
+function rowScanMenu(lp){
+  const cols=TYPES[curType].cols.filter(c=>c[2]!=='text');
+  const who=lp.id||'this loop';
+  modal(`<h3>${esc(who)}</h3><p class="sh">Which value do you want to scan?</p>
+    ${cols.map((c,j)=>`<button class="opt" data-j="${j}"><span class="ic">${ic('camera')}</span><span>${esc(c[1].replace(/\s*[ΩµVA].*$/,'').trim())}</span></button>`).join('')}
+    <button class="opt" id="oc"><span class="ic">${ic('next')}</span><span>${OC}<small>the cable is broken: fills Resistance and Inductance</small></span></button>
+    <button class="opt" id="ol"><span class="ic">${ic('next')}</span><span>Cable Insulation: OL<small>over limit, above the range</small></span></button>`);
+  document.querySelectorAll('#msheet .opt[data-j]').forEach(b=>b.onclick=()=>{
+    const [k,label,kind]=cols[+b.dataset.j];scanMenu(lp,k,label,kind);});
+  $('#oc').onclick=()=>{lp.r=OC;lp.l=OC;save();renderReport();closeModal();};
+  $('#ol').onclick=()=>{lp.i='OL';save();renderReport();closeModal();};
 }
-$('#fLocation').onclick=()=>{
-  modal(`<h3>Location</h3><p class="sh">How do you want to fill this in?</p>
+function scanMenu(lp,key,label,kind){
+  const title=`${label.replace(/\s*[ΩµVA].*$/,'').trim()} — ${lp.id||'no Loop ID'}`;
+  modal(`<h3>${esc(title)}</h3><p class="sh">Scan or pick a photo</p>
+    <button class="opt" id="a"><span class="ic">${ic('camera')}</span><span>Scan the meter<small>Hold the frame over the screen</small></span></button>
+    <button class="opt" id="d"><span class="ic">${ic('image')}</span><span>Pick a photo<small>Use a photo from this phone</small></span></button>`);
+  const fill=(v0,u,ph)=>{const v=normVal(v0);lp[key]=v;if(u)lp[key+'U']=u;
+    if(v===OC&&(key==='r'||key==='l')){lp.r=OC;lp.l=OC;}
+    if(ph){lp.ph=lp.ph||{};lp.ph[key]=ph;}save();renderReport();};
+  $('#a').onclick=()=>openScanner(title,kind==='unit',fill,false);
+  $('#d').onclick=()=>pickFromDevice(title,kind==='unit',fill,false);
+}
+$('#locCam').innerHTML=ic('camera',19);
+$('#locCam').onclick=e=>{
+  e.preventDefault();e.stopPropagation();
+  const hasPh=!!curRep.photos['Location'];
+  modal(`<h3>Location</h3><p class="sh">Scan or pick a photo</p>
     <button class="opt" id="a"><span class="ic">${ic('camera')}</span><span>Scan with camera<small>Only what is inside the frame is used</small></span></button>
     <button class="opt" id="d"><span class="ic">${ic('image')}</span><span>Pick a photo<small>Use a photo from this phone</small></span></button>
-    <button class="opt" id="b"><span class="ic">${ic('keyboard')}</span><span>Type it in myself</span></button>
-    <button class="opt" id="c"><span class="ic">${ic('trash')}</span><span>Clear</span></button>`);
+    ${hasPh?`<button class="opt" id="c"><span class="ic">${ic('trash')}</span><span>Remove the attached photo</span></button>`:''}`);
   const fillLoc=(v,u,ph)=>{curRep.location=v;if(ph)curRep.photos['Location']=ph;save();renderReport();};
   $('#a').onclick=()=>openScanner('Location',false,fillLoc,true);
   $('#d').onclick=()=>pickFromDevice('Location',false,fillLoc,true);
-  $('#b').onclick=()=>ask('Location','Where was this measured?','e.g. DS RW12 39.6+50 BB-R',curRep.location,v=>{curRep.location=v;save();renderReport();});
-  $('#c').onclick=()=>{curRep.location='';delete curRep.photos['Location'];save();renderReport();closeModal();};
+  if(hasPh)$('#c').onclick=()=>{delete curRep.photos['Location'];save();renderReport();closeModal();};
 };
-$('#fDate').onclick=()=>{modal(`<h3>Date</h3><p class="sh">Pick the measurement date</p>
-  <div class="inrow"><input type="date" id="dv" value="${curRep.date||''}"></div>
-  <button class="opt prim" id="ok">Save</button>`);
-  $('#ok').onclick=()=>{curRep.date=$('#dv').value;save();renderReport();closeModal();};};
-$('#fNotes').onclick=()=>ask('Notes','Anything to add?','',curRep.notes,v=>{curRep.notes=v;save();renderReport();});
+$('#locClip').innerHTML=ic('clip',15);
+const blurOnEnter=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}};
+$('#fLocation').oninput=e=>{curRep.location=e.target.value;save();};
+$('#fLocation').onchange=e=>{curRep.location=e.target.value.trim();e.target.value=curRep.location;save();};
+$('#fLocation').onkeydown=blurOnEnter;
+$('#fNotes').oninput=e=>{curRep.notes=e.target.value;save();};
+$('#fNotes').onchange=e=>{curRep.notes=e.target.value.trim();e.target.value=curRep.notes;save();};
+$('#fNotes').onkeydown=blurOnEnter;
+$('#fDate').onchange=e=>{curRep.date=e.target.value;save();};
 
 // every photo of the report: the header ones plus each loop's own
 function allPhotos(){
