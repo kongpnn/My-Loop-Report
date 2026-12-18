@@ -10,7 +10,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
 :root{
   --bg:#eef0f4; --card:#fff; --ink:#10151c; --muted:#7b8696; --line:#dfe4ec;
@@ -200,51 +199,45 @@ table.loops td{padding:0}
 .toast.on{opacity:1;transform:translateX(-50%)}
 
 #a4host{position:fixed;left:-99999px;top:0}
-.a4{width:794px;height:1123px;background:#fff;font-family:'Inter',sans-serif;color:#15202b;
+.a4{width:794px;height:1123px;background:#eef1f6;font-family:'Inter',-apple-system,'Segoe UI',sans-serif;color:#10151c;
   position:relative;overflow:hidden;display:flex;flex-direction:column}
-.a4 .accent{height:5px;background:#1b3a5c;flex:none}
-.a4 .body{padding:44px 56px 0;flex:1;display:flex;flex-direction:column}
-.a4 .hd{display:flex;justify-content:space-between;align-items:flex-end;
-  padding-bottom:16px;border-bottom:2px solid #1b3a5c;margin-bottom:24px}
-.a4 .hd h1{font-size:25px;margin:0;letter-spacing:-.4px;font-weight:700;line-height:1.15}
-.a4 .hd .folder{font-size:10px;color:#1b3a5c;font-weight:700;letter-spacing:1.6px;
-  text-transform:uppercase;margin-bottom:7px}
-.a4 .hd .stamp{text-align:right;font-size:9px;color:#7b8794;font-weight:700;
-  letter-spacing:1.2px;line-height:1.9;text-transform:uppercase}
-.a4 .hd .stamp b{display:block;font-size:15px;color:#15202b;font-weight:700;
-  letter-spacing:0;text-transform:none}
-.a4 .info{display:flex;gap:0;margin-bottom:30px;border:1px solid #d5dce4}
-.a4 .ic2{flex:1;padding:12px 16px;min-height:58px;border-right:1px solid #d5dce4}
-.a4 .ic2:last-child{border-right:0}
-.a4 .ic2.wide{flex:2}
-.a4 .ic2 .lab{font-size:8.5px;font-weight:700;color:#7b8794;letter-spacing:1.4px;
-  margin-bottom:6px;text-transform:uppercase}
-.a4 .ic2 .val{font-size:13.5px;font-weight:600;line-height:1.35;word-break:break-word}
-.a4 .ic2 .val.dim{color:#aab4bf;font-weight:400}
-.a4 h2.sec{font-size:9.5px;font-weight:700;letter-spacing:1.8px;color:#1b3a5c;
-  margin:0 0 9px;text-transform:uppercase}
-.a4 table{width:100%;border-collapse:collapse;font-size:13.5px;border:1px solid #c8d2dc}
-.a4 thead th{font-size:9.5px;font-weight:700;letter-spacing:1px;color:#fff;
-  background:#1b3a5c;padding:10px 14px;text-align:left;border:0;text-transform:uppercase}
-.a4 thead th.n{text-align:right}
-.a4 tbody td{padding:11px 14px;border-bottom:1px solid #e3e9ef;border-right:1px solid #e3e9ef;
-  font-weight:500;font-variant-numeric:tabular-nums}
-.a4 tbody td:last-child{border-right:0}
-.a4 tbody tr:last-child td{border-bottom:0}
-.a4 tbody td.n{text-align:right}
-.a4 tbody td .u{font-size:10px;color:#7b8794;font-weight:600;margin-left:4px}
-.a4 tbody td.idc{font-weight:700}
-.a4 tbody tr:nth-child(even) td{background:#f7f9fb}
-.a4 tbody td.empty{color:#c3ccd6;font-weight:400}
-.a4 .sign{margin-top:auto;padding-bottom:26px;display:flex;gap:46px}
-.a4 .sign div{flex:1}
-.a4 .sign .sline{border-bottom:1px solid #9aa6b2;height:40px}
-.a4 .sign .slab{font-size:8.5px;font-weight:700;color:#7b8794;letter-spacing:1.3px;
-  margin-top:7px;text-transform:uppercase}
-.a4 .ft{flex:none;padding:12px 56px 18px;display:flex;justify-content:space-between;
-  font-size:9px;color:#8d98a5;font-weight:600;letter-spacing:.6px;border-top:1px solid #d5dce4}
-.a4 .photo{flex:1;display:flex;align-items:center;justify-content:center;padding:10px 56px 0}
-.a4 .photo img{max-width:100%;max-height:700px;border:1px solid #d5dce4}
+.a4 .hero{flex:none;margin:22px 22px 0;border-radius:22px;padding:28px 32px;
+  background:linear-gradient(135deg,#4d8bff,#2f6ae6);color:#fff;display:flex;justify-content:space-between;
+  align-items:flex-end;box-shadow:0 10px 26px rgba(47,118,246,.28)}
+.a4 .hero .k{font-size:11px;font-weight:700;letter-spacing:1.6px;opacity:.85;text-transform:uppercase}
+.a4 .hero h1{margin:6px 0 0;font-size:28px;letter-spacing:-.5px;line-height:1.15}
+.a4 .hero .dt{text-align:right;flex:none;margin-left:20px}
+.a4 .hero .dt b{display:block;font-size:20px;margin-top:4px}
+.a4 .body{padding:20px 22px 0;flex:1;display:flex;flex-direction:column;gap:16px;min-height:0}
+.a4 .cards{display:flex;gap:14px;flex:none}
+.a4 .card{background:#fff;border-radius:18px;padding:16px 20px;box-shadow:0 4px 14px rgba(16,21,28,.06);flex:1;min-width:0}
+.a4 .card.w{flex:2}
+.a4 .card.solo{flex:none}
+.a4 .lab{font-size:10px;font-weight:700;color:#7b8794;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px}
+.a4 .val{font-size:16px;font-weight:600;line-height:1.35;word-break:break-word}
+.a4 .val.dim{color:#aab4bf;font-weight:400}
+.a4 .big{font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.a4 .big.red{color:#c0344a}
+.a4 .tbl{flex:none;background:#fff;border-radius:18px;box-shadow:0 4px 14px rgba(16,21,28,.06);padding:8px 10px 10px}
+.a4 .tbl h2{font-size:15px;margin:10px 12px 10px}
+.a4 table{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14px}
+.a4 th{font-size:10px;font-weight:700;color:#7b8794;letter-spacing:1px;text-align:right;padding:4px 14px}
+.a4 th:first-child{text-align:left}
+.a4 td{background:#f4f6fa;padding:12px 14px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.a4 td:first-child{border-radius:12px 0 0 12px;text-align:left;font-weight:800}
+.a4 td:last-child{border-radius:0 12px 12px 0}
+.a4 td.empty{color:#c3ccd6;font-weight:400}
+.a4 td.none{text-align:center;border-radius:12px;color:#aab4bf;font-weight:400;padding:28px}
+.a4 .u{font-size:11px;color:#2f76f6;font-weight:700;margin-left:4px}
+.a4 .bad{display:inline-block;background:#fde8eb;color:#c0344a;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.a4 .ft{flex:none;margin-top:auto;display:flex;justify-content:space-between;padding:14px 30px 16px;font-size:10px;color:#9aa4b2}
+
+/* drag to reorder */
+.pcard,.rcard{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.lift{position:relative;z-index:50;transform:scale(1.05)!important;box-shadow:0 18px 36px rgba(16,21,28,.22)!important;
+  transition:none!important;pointer-events:none;animation:wig .25s ease-in-out infinite alternate}
+@keyframes wig{from{rotate:-1deg}to{rotate:1deg}}
+.slot{outline:2px dashed rgba(47,118,246,.55);outline-offset:3px}
 </style>
 </head>
 <body>
@@ -346,10 +339,53 @@ function goProjs(k){curType=k;curProj=curRep=null;rememberNav();
       <div class="ct">${p.reports.length} report${p.reports.length===1?'':'s'}</div></div>`;
     b.onclick=()=>goReps(p);g.appendChild(b);
   });
+  sortable(g,'.pcard',state.types[k],()=>goProjs(k));
   const a=document.createElement('button');a.className='addcard';a.innerHTML='<span>+</span>';
   a.onclick=()=>ask('New folder','What is this project called?','e.g. Site A — RW12','',nm=>{
     if(!nm)return;state.types[k].push({id:uid(),name:nm,reports:[]});save();goProjs(k);toast('Folder created');});
   g.appendChild(a);show('vProj');
+}
+/* press and hold a card, then drag it to a new place */
+function sortable(grid,sel,arr,redraw){
+  const cards=[...grid.querySelectorAll(sel)];
+  cards.forEach((c,i)=>{c.dataset.i=i;
+    let t=null,sx=0,sy=0,drag=false,moved=false;
+    const noScroll=e=>{if(drag)e.preventDefault();};
+    const end=()=>{clearTimeout(t);document.removeEventListener('touchmove',noScroll);
+      document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',end);
+      document.removeEventListener('pointercancel',end);
+      if(!drag)return;drag=false;
+      c.classList.remove('lift');c.style.translate='';
+      if(moved){
+        const order=[...grid.querySelectorAll(sel)].map(x=>arr[+x.dataset.i]);
+        arr.splice(0,arr.length,...order);save();
+        c.addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault();},{capture:true,once:true});
+        setTimeout(redraw,0);
+      }else{
+        c.addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault();},{capture:true,once:true});
+      }};
+    const move=e=>{
+      if(!drag){if(Math.hypot(e.clientX-sx,e.clientY-sy)>8)end();return;}
+      c.style.translate=`${e.clientX-sx}px ${e.clientY-sy}px`;
+      const under=document.elementFromPoint(e.clientX,e.clientY);
+      const o=under&&under.closest(sel);
+      if(o&&o!==c&&o.parentNode===grid){
+        const r0=c.getBoundingClientRect();
+        const list=[...grid.querySelectorAll(sel)];
+        if(list.indexOf(o)<list.indexOf(c))grid.insertBefore(c,o);else grid.insertBefore(c,o.nextSibling);
+        const r1=c.getBoundingClientRect();
+        sx+=r1.left-r0.left;sy+=r1.top-r0.top;moved=true;
+        c.style.translate=`${e.clientX-sx}px ${e.clientY-sy}px`;
+      }};
+    c.addEventListener('contextmenu',e=>e.preventDefault());
+    c.addEventListener('pointerdown',e=>{
+      if(e.button>0)return;sx=e.clientX;sy=e.clientY;moved=false;
+      document.addEventListener('pointermove',move);document.addEventListener('pointerup',end);
+      document.addEventListener('pointercancel',end);
+      document.addEventListener('touchmove',noScroll,{passive:false});
+      t=setTimeout(()=>{drag=true;c.classList.add('lift');if(navigator.vibrate)navigator.vibrate(15);},450);
+    });
+  });
 }
 function goReps(p){curProj=p;curRep=null;rememberNav();
   $('#btnBack').style.display='';$('#barTitle').textContent=p.name;
@@ -372,6 +408,7 @@ function goReps(p){curProj=p;curRep=null;rememberNav();
       <div class="dt">${esc(r.date||'')} · ${r.loops.length} row${r.loops.length===1?'':'s'}</div></div>`;
     b.onclick=()=>goRep(r);g.appendChild(b);
   });
+  sortable(g,'.rcard',p.reports,()=>goReps(p));
   const a=document.createElement('button');a.className='addcard';a.innerHTML='<span>+</span>';
   a.onclick=()=>{const r={id:uid(),location:'',date:new Date().toISOString().slice(0,10),notes:'',loops:[],photos:{},thumb:''};
     p.reports.push(r);save();goRep(r);
@@ -916,47 +953,37 @@ function contrast(src,soft){return new Promise(res=>{const im=new Image();im.onl
 function fmt(v){return String(v==null?'':v).replace(',','.');}
 function a4Shell(inner,footL,footR){
   const el=document.createElement('div');el.className='a4';
-  el.innerHTML=`<div class="accent"></div>${inner}
-    <div class="ft"><span>${esc(footL)}</span><span>${esc(footR)}</span></div>`;
+  el.innerHTML=`${inner}<div class="ft"><span>${esc(footL)}</span><span>${esc(footR)}</span></div>`;
   $('#a4host').innerHTML='';$('#a4host').appendChild(el);return el;}
+const isBad=v=>v===OC||v==='OL';
 function buildA4(){
   const r=curRep,T=TYPES[curType],cols=T.cols;
   const rows=r.loops.length? r.loops.map(lp=>'<tr>'+cols.map(([k,,kind],i)=>{
       const v=lp[k];
-      if(v===''||v==null) return `<td class="${i?'n':''} empty">—</td>`;
-      const u=(kind==='unit'&&lp[k+'U'])?` <span class="u">${esc(lp[k+'U'])}</span>`:'';
-      return `<td class="${i?'n':'idc'}">${esc(fmt(v))}${u}</td>`;
+      if(v===''||v==null) return `<td class="empty">\u2014</td>`;
+      if(i&&isBad(v)) return `<td><span class="bad">${esc(v)}</span></td>`;
+      const u=(kind==='unit'&&lp[k+'U'])?`<span class="u">${esc(lp[k+'U'])}</span>`:'';
+      return `<td>${esc(fmt(v))}${u}</td>`;
     }).join('')+'</tr>').join('')
-    : `<tr><td class="empty" colspan="${cols.length}" style="text-align:center;padding:30px">nothing added yet</td></tr>`;
-  const inner=`<div class="body">
-    <div class="hd">
-      <div><div class="folder">${esc(curProj.name).toUpperCase()}</div><h1>${esc(T.title)}</h1></div>
-      <div class="stamp">DATE<b>${esc(r.date||'—')}</b>${r.loops.length} record${r.loops.length===1?'':'s'}</div>
+    : `<tr><td class="none" colspan="${cols.length}">nothing added yet</td></tr>`;
+  const oc=r.loops.filter(lp=>lp.r===OC||lp.l===OC).length;
+  const head=c=>esc(c[1].replace(/^Loop (?=Resistance|Inductance)/,''));
+  const inner=`<div class="hero">
+      <div><div class="k">${esc(curProj.name)} \u00B7 ${esc(T.name)}</div><h1>${esc(T.title)}</h1></div>
+      <div class="dt"><div class="k">Date</div><b>${esc(r.date||'\u2014')}</b></div>
     </div>
-    <div class="info">
-      <div class="ic2 wide"><div class="lab">LOCATION</div>
-        <div class="val${r.location?'':' dim'}">${esc(r.location||'not set')}</div></div>
-      <div class="ic2 wide"><div class="lab">NOTES</div>
-        <div class="val${r.notes?'':' dim'}">${esc(r.notes||'—')}</div></div>
-    </div>
-    <h2 class="sec">${esc(T.sec).toUpperCase()}</h2>
-    <table><thead><tr>${cols.map((c,i)=>`<th class="${i?'n':''}">${esc(c[1])}</th>`).join('')}</tr></thead>
-      <tbody>${rows}</tbody></table>
-    <div class="sign">
-      <div><div class="sline"></div><div class="slab">Measured by</div></div>
-      <div><div class="sline"></div><div class="slab">Signature</div></div>
-      <div><div class="sline"></div><div class="slab">Checked by</div></div>
-    </div>
-  </div>`;
+    <div class="body">
+      <div class="cards">
+        <div class="card w"><div class="lab">Location</div><div class="val${r.location?'':' dim'}">${esc(r.location||'not set')}</div></div>
+        <div class="card"><div class="lab">Loops</div><div class="big">${r.loops.length}</div></div>
+        <div class="card"><div class="lab">Open circuit</div><div class="big${oc?' red':''}">${oc}</div></div>
+      </div>
+      ${r.notes?`<div class="card solo"><div class="lab">Notes</div><div class="val">${esc(r.notes)}</div></div>`:''}
+      <div class="tbl"><h2>${esc(T.sec)}</h2>
+        <table><thead><tr>${cols.map(c=>`<th>${head(c)}</th>`).join('')}</tr></thead>
+        <tbody>${rows}</tbody></table></div>
+    </div>`;
   return a4Shell(inner, T.title, r.date||'');}
-function buildPhotoPage(key,photo,idx,total){
-  const inner=`<div class="body" style="padding-bottom:0">
-      <div class="hd" style="margin-bottom:14px">
-        <div><div class="folder">ATTACHMENT ${idx} / ${total}</div><h1 style="font-size:21px">${esc(key)}</h1></div>
-        <div class="stamp">FILE<b style="font-size:11px;font-weight:600">${esc(photo.name)}</b></div>
-      </div></div>
-    <div class="photo"><img src="${photo.data}" alt=""></div><div style="height:30px"></div>`;
-  return a4Shell(inner, TYPES[curType].title, curRep.date||'');}
 async function snap(scale,el){el=el||buildA4();
   const c=await html2canvas(el,{scale:scale||2,backgroundColor:'#ffffff',logging:false});
   $('#a4host').innerHTML='';return c;}
@@ -968,7 +995,7 @@ function isize(s){return new Promise(r=>{const i=new Image();i.onload=()=>r({w:i
 
 let shareKit=null;
 function prepareShare(){
-  const kit={ready:false,png:null,pdf:null,zip:null};
+  const kit={ready:false,png:null,pdf:null,imgs:null};
   shareKit=kit;
   (async()=>{
     try{
@@ -977,58 +1004,56 @@ function prepareShare(){
       const png=c.toDataURL('image/png');
       const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:'mm',format:'a4'});
       pdf.addImage(c.toDataURL('image/jpeg',.93),'JPEG',0,0,210,297);
-      const pdfBlob=pdf.output('blob');
       kit.png=dataToFile(png,stem()+'.png','image/png');
-      kit.pdf=new File([pdfBlob],stem()+'.pdf',{type:'application/pdf'});
-      const zip=new JSZip(),f=zip.folder(stem());
-      f.file(stem()+'.pdf',pdfBlob);
-      f.file(stem()+' preview.png',png.split(',')[1],{base64:true});
-      const used={};
+      kit.pdf=new File([pdf.output('blob')],stem()+'.pdf',{type:'application/pdf'});
+      const used={};kit.imgs=[kit.png];
       for(const ph of allPhotos()){
         let n=ph.name;
         if(used[n]){used[n]++;n=n.replace(/\.jpg$/,'')+' ('+used[n]+').jpg';}else used[n]=1;
-        f.file(n,ph.data.split(',')[1],{base64:true});
+        kit.imgs.push(dataToFile(ph.data,n,'image/jpeg'));
       }
-      kit.zip=new File([await zip.generateAsync({type:'blob'})],stem()+'.zip',{type:'application/zip'});
       kit.ready=true;
       const el=document.getElementById('shStatus');
-      if(el)el.textContent='ready to send';
+      if(el)el.textContent='ready';
     }catch(e){ kit.err=e.message; const el=document.getElementById('shStatus'); if(el)el.textContent='could not prepare: '+e.message; }
   })();
 }
-async function shareOne(which){
+function downloadFiles(files){
+  files.forEach((f,i)=>setTimeout(()=>{const u=URL.createObjectURL(f);dl(f.name,u);
+    setTimeout(()=>URL.revokeObjectURL(u),8000);},i*400));}
+async function sendOut(which,mode){
   const kit=shareKit;
-  if(!kit||!kit.ready){toast('Still preparing \u2014 try again in a moment');return;}
-  const f=kit[which];
-  if(!f){toast('Nothing to share');return;}
+  if(!kit||!kit.ready){toast(kit&&kit.err?'Could not prepare: '+kit.err:'Still preparing \u2014 try again in a moment');return;}
+  const files=which==='all'?kit.imgs:[kit[which]];
   closeModal();
-  if(await shareFiles([f],stem()))return;
-  const u=URL.createObjectURL(f);
-  dl(f.name,u); setTimeout(()=>URL.revokeObjectURL(u),8000);
-  toast('Saved to your downloads instead');
+  if(mode==='save'&&which==='pdf'){downloadFiles(files);toast('PDF saved');return;}
+  if(await shareFiles(files,stem())){
+    if(mode==='save')toast(files.length>1?`Choose \u201CSave ${files.length} Images\u201D to put them in Photos`
+                                         :'Choose \u201CSave Image\u201D to put it in Photos');
+    return;}
+  downloadFiles(files);
+  toast(mode==='save'?'Saved to your downloads':'Sharing is not available here \u2014 saved to your downloads instead');
 }
-function shareMenu(){
-  const n=allPhotos().length;
-  modal(`<h3>Share</h3><p class="sh" id="shStatus">${shareKit&&shareKit.ready?'ready to send':'preparing\u2026'}</p>
-    <button class="opt even" id="s1"><span class="ic">${ic('image')}</span><span>Share the picture</span></button>
-    <button class="opt even" id="s2"><span class="ic">${ic('doc')}</span><span>Share PDF</span></button>
-    <button class="opt even" id="s3"><span class="ic">${ic('box')}</span><span>Share PDF + ${n} photo${n===1?'':'s'}</span></button>
-    <button class="opt even" id="s0"><span class="ic">${ic('back')}</span><span>Back</span></button>`);
-  $('#s1').onclick=()=>shareOne('png');
-  $('#s2').onclick=()=>shareOne('pdf');
-  $('#s3').onclick=()=>shareOne('zip');
-  $('#s0').onclick=()=>reportMenu(curRep);
+function outMenu(mode){
+  const n=allPhotos().length,V=mode==='save'?'Save':'Share';
+  modal(`<h3>${V}</h3><p class="sh" id="shStatus">${shareKit&&shareKit.ready?'ready':'preparing\u2026'}</p>
+    <button class="opt" id="o1"><span class="ic">${ic('image')}</span><span>${V} preview as image</span></button>
+    <button class="opt" id="o2"><span class="ic">${ic('doc')}</span><span>${V} preview as PDF</span></button>
+    <button class="opt" id="o3"><span class="ic">${ic('box')}</span><span>${V} all as images<small>the preview + ${n} photo${n===1?'':'s'}</small></span></button>
+    <button class="opt" id="o0"><span class="ic">${ic('back')}</span><span>Back</span></button>`);
+  $('#o1').onclick=()=>sendOut('png',mode);
+  $('#o2').onclick=()=>sendOut('pdf',mode);
+  $('#o3').onclick=()=>sendOut('all',mode);
+  $('#o0').onclick=()=>reportMenu(curRep,true);
 }
-function reportMenu(r){
-  prepareShare();
+function reportMenu(r,keep){
+  if(!keep||!shareKit)prepareShare();
   modal(`<h3>Report</h3><p class="sh">${esc(r.location||'(no location)')} \u00B7 ${esc(r.date||'')}</p>
     <button class="opt even" id="tShare"><span class="ic">${ic('share')}</span><span>Share</span></button>
-    <button class="opt even" id="tPhoto"><span class="ic">${ic('image')}</span><span>Save as Photo</span></button>
-    <button class="opt even" id="tPdf"><span class="ic">${ic('doc')}</span><span>Save as PDF</span></button>
+    <button class="opt even" id="tSave"><span class="ic">${ic('doc')}</span><span>Save</span></button>
     <button class="opt even" id="tDel" style="color:#d2495c"><span class="ic">${ic('trash')}</span><span>Delete</span></button>`);
-  $('#tShare').onclick=shareMenu;
-  $('#tPhoto').onclick=()=>savePhotoFlow();
-  $('#tPdf').onclick=()=>exportFlow();
+  $('#tShare').onclick=()=>outMenu('share');
+  $('#tSave').onclick=()=>outMenu('save');
   $('#tDel').onclick=()=>confirmBox('Delete this report',
     `${esc(r.location||'(no location)')} \u00B7 ${r.loops.length} row${r.loops.length===1?'':'s'} and every photo in it.`,
     'Delete report',()=>{curProj.reports=curProj.reports.filter(x=>x.id!==r.id);save();goReps(curProj);});
@@ -1044,73 +1069,6 @@ async function shareFiles(files,title){
   }
   return false;
 }
-async function shareReport(){
-  modal(`<h3>Share</h3><p class="sh">Making your report\u2026</p><div class="bar2"><i style="width:60%"></i></div>`);
-  try{
-    const c=await snap(2);
-    curRep.thumb=(await snap(0.45)).toDataURL('image/jpeg',.72);save();
-    const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:'mm',format:'a4'});
-    pdf.addImage(c.toDataURL('image/jpeg',.93),'JPEG',0,0,210,297);
-    const files=[new File([pdf.output('blob')],stem()+'.pdf',{type:'application/pdf'})];
-    for(const ph of allPhotos()) files.push(dataToFile(ph.data,ph.name,'image/jpeg'));
-    closeModal();
-    if(await shareFiles(files,stem())) return;
-    toast('Sharing is not available here \u2014 use Export instead');
-  }catch(e){closeModal();toast('Could not share: '+e.message);}
-}
-async function savePhotoFlow(){
-  modal(`<h3>Preview</h3><p class="sh">Making the page…</p><div class="bar2"><i style="width:60%"></i></div>`);
-  const c=await snap(2),url=c.toDataURL('image/png');
-  curRep.thumb=(await snap(0.45)).toDataURL('image/jpeg',.72);save();
-  modal(`<h3>Preview</h3><p class="sh">This is what will be saved</p>
-    <div class="prevbox"><img src="${url}" alt=""></div>
-    <button class="opt go" id="ok">Save to Photos</button>
-    <button class="opt" id="no"><span class="ic">${ic('back')}</span><span>Back to the form</span></button>`);
-  $('#ok').onclick=async()=>{
-    closeModal();
-    const f=dataToFile(url,stem()+'.png','image/png');
-    if(await shareFiles([f],stem())){toast('Choose \u201CSave Image\u201D to put it in Photos');return;}
-    dl(stem()+'.png',url);toast('PNG saved to your downloads');};
-  $('#no').onclick=closeModal;
-};
-async function exportFlow(){
-  modal(`<h3>Export</h3><p class="sh">Making your report…</p><div class="bar2"><i style="width:60%"></i></div>`);
-  const c=await snap(2),url=c.toDataURL('image/png');
-  const ps=allPhotos(),keys=ps;
-  curRep.thumb=(await snap(0.45)).toDataURL('image/jpeg',.72);save();
-  const shots=ps.map(ph=>`<div style="margin-top:12px">
-      <div style="font-size:11px;font-weight:700;color:var(--muted);margin:0 0 5px 2px">${esc(ph.name)}</div>
-      <img src="${ph.data}" style="width:100%;display:block;border-radius:10px;border:1px solid var(--line)">
-    </div>`).join('');
-  modal(`<h3>Export</h3><p class="sh">A folder named <b>${esc(stem())}</b> with the PDF, the preview and ${keys.length} photo${keys.length===1?'':'s'}</p>
-    <div class="prevbox"><img src="${url}" alt="">${shots}</div>
-    <button class="opt go" id="ok">Download everything (.zip)</button>
-    <button class="opt" id="pdfonly"><span class="ic">\u{1F4C4}</span><span>PDF only</span></button>
-    <button class="opt" id="no"><span class="ic">\u21A9\uFE0E</span><span>Back to the form</span></button>`);
-  $('#no').onclick=closeModal;
-  const makePdf=()=>{const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:'mm',format:'a4'});
-    pdf.addImage(c.toDataURL('image/jpeg',.93),'JPEG',0,0,210,297);return pdf;};
-  $('#pdfonly').onclick=()=>{closeModal();makePdf().save(stem()+'.pdf');toast('PDF saved');};
-  $('#ok').onclick=async()=>{
-    closeModal();toast('Packing the folder…');
-    try{
-      const zip=new JSZip(),folder=zip.folder(stem());
-      folder.file(stem()+'.pdf', makePdf().output('blob'));
-      folder.file(stem()+' preview.png', url.split(',')[1], {base64:true});
-      const used={};
-      for(const ph of ps){
-        let n=ph.name;
-        if(used[n]){used[n]++;n=n.replace(/\.jpg$/,'')+' ('+used[n]+').jpg';}else used[n]=1;
-        folder.file(n, ph.data.split(',')[1], {base64:true});
-      }
-      const blob=await zip.generateAsync({type:'blob'});
-      const u=URL.createObjectURL(blob);
-      dl(stem()+'.zip',u);
-      setTimeout(()=>URL.revokeObjectURL(u),8000);
-      toast(`Folder saved — PDF, preview and ${keys.length} photo${keys.length===1?'':'s'}`);
-    }catch(e){toast('Could not build the folder: '+e.message);}
-  };
-};
 
 load().then(()=>{
   const n=state.nav;
