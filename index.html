@@ -104,6 +104,7 @@ table.loops td{padding:0}
 .cellv input{flex:1;min-width:0;width:100%;border:0;background:transparent;outline:0;font:inherit;color:inherit;
   text-align:center;padding:0;height:100%;-webkit-appearance:none;appearance:none}
 .cellv input::placeholder{color:#b9c1cd;font-weight:400}
+.cellv.low input{color:#c0344a}
 .cellv:focus-within{box-shadow:var(--sh-in),0 0 0 2px rgba(47,118,246,.55)}
 .cellv select{flex:0 0 auto;border:0;background:transparent;font:inherit;font-size:11px;font-weight:700;
   color:var(--blue);padding:0;outline:0;-webkit-appearance:none;appearance:none;cursor:pointer}
@@ -257,7 +258,7 @@ table.loops td{padding:0}
       <div class="field" style="flex:2"><div class="flab">Location</div><label class="pill inp"><input id="fLocation" placeholder="tap to type" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><span class="clip" id="locClip" hidden></span><button type="button" class="pillcam" id="locCam" aria-label="Scan or pick a photo" title="Scan or pick a photo"></button></label></div>
       <div class="field"><div class="flab">Date</div><label class="pill inp dpill"><span id="fDateTxt" class="ph">tap to pick</span><input type="date" id="fDate" aria-label="Date"></label></div>
     </div>
-    <div class="field"><div class="flab">Notes</div><label class="pill inp"><input id="fNotes" placeholder="tap to type" autocomplete="off" enterkeyhint="done"></label></div>
+    <div class="field"><div class="flab">Notes</div><label class="pill inp"><input id="fNotes" placeholder="tap to type" autocomplete="off" enterkeyhint="done"><button type="button" class="pillcam" id="notesCam" aria-label="Take a photo for the notes" title="Take a photo for the notes"></button></label></div>
 
     <div class="sechead"><h2 id="secTitle">Measurements</h2><button class="btn btn-blue" id="btnAddLoop">Add Loop</button></div>
     <div class="tscroll"><table class="loops"><thead id="loopHead"></thead><tbody id="loopBody"></tbody></table></div>
@@ -449,7 +450,8 @@ function renderReport(){
       inp.setAttribute('autocorrect','off');inp.setAttribute('autocapitalize','off');
       inp.setAttribute('aria-label',label);inp.dataset.k=k;
       inp.className='cin';
-      const fit=()=>{inp.style.fontSize=inp.value.length>7?'11px':'';};fit();
+      const fit=()=>{inp.style.fontSize=inp.value.length>7?'11px':'';
+        if(kind==='unit')w.classList.toggle('low',lowIns(lp));};
       inp.oninput=()=>{lp[k]=inp.value;fit();save();};
       inp.onchange=()=>{const v=kind==='text'?inp.value.trim():normVal(inp.value.trim());
         lp[k]=v;inp.value=v;
@@ -463,9 +465,10 @@ function renderReport(){
         const sel=document.createElement('select');sel.setAttribute('aria-label','Unit');
         sel.innerHTML=UNITS.map(u=>`<option>${u}</option>`).join('');
         sel.value=lp[k+'U']||'M\u03a9';
-        sel.onchange=()=>{lp[k+'U']=sel.value;save();};
+        sel.onchange=()=>{lp[k+'U']=sel.value;fit();save();};
         w.appendChild(sel);
       }
+      fit();
       td.appendChild(w);
       tr.appendChild(td);
     });
@@ -487,6 +490,10 @@ function renderReport(){
   renderPhotos();
 }
 const OC='Open Circuit';
+const U_MOHM={'\u03a9':1e-6,'k\u03a9':1e-3,'M\u03a9':1,'G\u03a9':1e3};
+function lowIns(lp){const v=parseFloat(String(lp.i==null?'':lp.i).replace(',','.'));
+  if(!/^[0-9][0-9.,]*$/.test(String(lp.i||''))||isNaN(v))return false;
+  return v*(U_MOHM[lp.iU||'M\u03a9']||1)<1;}
 const normVal=v=>/^[0-9][0-9.,]*$/.test(v)?v.replace(/,/g,'.')
   :/^open\s*circuits?$/i.test(v)?OC:/^ol$/i.test(v)?'OL':v;
 function focusNextCell(inp){
@@ -505,18 +512,18 @@ function placeQuick(){const q=$('#qbar');if(!q.classList.contains('on'))return;
   q.style.top=((vv?vv.offsetTop+vv.height:window.innerHeight)-h)+'px';}
 if(window.visualViewport){visualViewport.addEventListener('resize',placeQuick);visualViewport.addEventListener('scroll',placeQuick);}
 function showQuick(inp,lp,k,label){clearTimeout(qT);
-  if(k==='id'){$('#qbar').classList.remove('on');return;}
+  if(k!=='r'&&k!=='l'){$('#qbar').classList.remove('on');return;}
   qInp=inp;
-  const chip=$('#qchip');const isI=(k==='i');
+  const chip=$('#qchip');
   $('#qlab').textContent=label.replace(/\s*[ΩµVA].*$/,'').trim()+(lp.id?' \u2014 '+lp.id:'');
-  chip.textContent=isI?'OL':OC;
+  chip.textContent=OC;
   chip.onpointerdown=e=>e.preventDefault();   // keep the keyboard open
   chip.onmousedown=e=>e.preventDefault();
   chip.onclick=()=>{
-    if(isI){lp.i='OL';}else{lp.r=OC;lp.l=OC;}
+    lp.r=OC;lp.l=OC;
     syncRow(inp,lp);save();
     const iIn=inp.closest('tr').querySelector('input.cin[data-k="i"]');
-    if(!isI&&iIn){iIn.focus();iIn.select();}else focusNextCell(inp);
+    if(iIn){iIn.focus();iIn.select();}else focusNextCell(inp);
   };
   $('#qbar').classList.add('on');placeQuick();setTimeout(placeQuick,350);}
 function hideQuickSoon(){clearTimeout(qT);qT=setTimeout(()=>$('#qbar').classList.remove('on'),120);}
@@ -540,25 +547,19 @@ $('#btnAddLoop').onclick=()=>{
 function rowScanMenu(lp){
   const cols=TYPES[curType].cols.filter(c=>c[2]!=='text');
   const who=lp.id||'this loop';
-  modal(`<h3>${esc(who)}</h3><p class="sh">Which value do you want to scan?</p>
-    ${cols.map((c,j)=>`<button class="opt" data-j="${j}"><span class="ic">${ic('camera')}</span><span>${esc(c[1].replace(/\s*[ΩµVA].*$/,'').trim())}</span></button>`).join('')}
-    <button class="opt" id="oc"><span class="ic">${ic('next')}</span><span>${OC}<small>the cable is broken: fills Resistance and Inductance</small></span></button>
-    <button class="opt" id="ol"><span class="ic">${ic('next')}</span><span>Cable Insulation: OL<small>over limit, above the range</small></span></button>`);
+  const short=l=>l.replace(/\s*[ΩµVA].*$/,'').trim();
+  modal(`<h3>${esc(who)}</h3><p class="sh">Attach a photo to which value?</p>
+    ${cols.map((c,j)=>`<button class="opt" data-j="${j}"><span class="ic">${ic('camera')}</span><span>${esc(short(c[1]))}${lp.ph&&lp.ph[c[0]]?'<small>has a photo \u2014 a new one replaces it</small>':''}</span></button>`).join('')}
+    <button class="opt" id="oc"><span class="ic">${ic('next')}</span><span>${OC}<small>the cable is broken: fills Resistance and Inductance</small></span></button>`);
   document.querySelectorAll('#msheet .opt[data-j]').forEach(b=>b.onclick=()=>{
-    const [k,label,kind]=cols[+b.dataset.j];scanMenu(lp,k,label,kind);});
+    const [k,label]=cols[+b.dataset.j];
+    // just a photo for the record: no reading, the typed value stays as it is
+    pendCb=data=>{lp.ph=lp.ph||{};lp.ph[k]={name:fileSafe(`${short(label)} \u2014 ${lp.id||'no Loop ID'}`)+'.jpg',data};
+      save();renderReport();toast('Photo attached');};
+    closeModal();
+    $('#fileIn').value='';$('#fileIn').click();   // opens the camera inside the same tap
+  });
   $('#oc').onclick=()=>{lp.r=OC;lp.l=OC;save();renderReport();closeModal();};
-  $('#ol').onclick=()=>{lp.i='OL';save();renderReport();closeModal();};
-}
-function scanMenu(lp,key,label,kind){
-  const title=`${label.replace(/\s*[ΩµVA].*$/,'').trim()} — ${lp.id||'no Loop ID'}`;
-  modal(`<h3>${esc(title)}</h3><p class="sh">Scan or pick a photo</p>
-    <button class="opt" id="a"><span class="ic">${ic('camera')}</span><span>Scan the meter<small>Hold the frame over the screen</small></span></button>
-    <button class="opt" id="d"><span class="ic">${ic('image')}</span><span>Pick a photo<small>Use a photo from this phone</small></span></button>`);
-  const fill=(v0,u,ph)=>{const v=normVal(v0);lp[key]=v;if(u)lp[key+'U']=u;
-    if(v===OC&&(key==='r'||key==='l')){lp.r=OC;lp.l=OC;}
-    if(ph){lp.ph=lp.ph||{};lp.ph[key]=ph;}save();renderReport();};
-  $('#a').onclick=()=>openScanner(title,kind==='unit',fill,false);
-  $('#d').onclick=()=>pickFromDevice(title,kind==='unit',fill,false);
 }
 $('#locCam').innerHTML=ic('camera',19);
 $('#locCam').onclick=e=>{
@@ -574,6 +575,20 @@ $('#locCam').onclick=e=>{
   if(hasPh)$('#c').onclick=()=>{delete curRep.photos['Location'];save();renderReport();closeModal();};
 };
 $('#locClip').innerHTML=ic('clip',15);
+/* Notes photo: camera opens straight away, photo is named Note 1, Note 2 … */
+$('#notesCam').innerHTML=ic('camera',19);
+$('#notesCam').onclick=e=>{
+  e.preventDefault();e.stopPropagation();
+  const r=curRep;
+  const n=1+Math.max(0,...Object.keys(r.photos||{}).map(k=>(/^Note (\d+)$/.exec(k)||[])[1]|0));
+  const name='Note '+n;
+  pendCb=data=>{
+    r.photos=r.photos||{};r.photos[name]={name:name+'.jpg',data};
+    const t=(r.notes||'').trim();
+    r.notes=t?(t.replace(/[,\s]+$/,'')+', '+name):name;
+    save();if(curRep===r)renderReport();toast(name+' attached');};
+  $('#fileIn').value='';$('#fileIn').click();   // opens the camera inside the same tap
+};
 const blurOnEnter=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}};
 $('#fLocation').oninput=e=>{curRep.location=e.target.value;save();};
 $('#fLocation').onchange=e=>{curRep.location=e.target.value.trim();e.target.value=curRep.location;save();};
@@ -962,6 +977,7 @@ function buildA4(){
       const v=lp[k];
       if(v===''||v==null) return `<td class="empty">\u2014</td>`;
       if(i&&isBad(v)) return `<td><span class="bad">${esc(v)}</span></td>`;
+      if(kind==='unit'&&lowIns(lp)) return `<td><span class="bad">${esc(fmt(v))} ${esc(lp[k+'U']||'M\u03a9')}</span></td>`;
       const u=(kind==='unit'&&lp[k+'U'])?`<span class="u">${esc(lp[k+'U'])}</span>`:'';
       return `<td>${esc(fmt(v))}${u}</td>`;
     }).join('')+'</tr>').join('')
