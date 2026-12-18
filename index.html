@@ -113,8 +113,8 @@ table.loops td{padding:0}
   padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));max-height:93vh;overflow:auto;animation:up .2s ease}
 @keyframes up{from{transform:translateY(24px);opacity:.3}to{transform:none;opacity:1}}
 .msheet h3{margin:0 0 3px;font-size:19px;font-weight:700}
-.bar h1 .title-ic{display:inline-flex;vertical-align:-4px;margin-right:7px}
-.bar h1 .title-ic .svgi{width:21px;height:21px}
+.bar h1 .title-ic{display:inline-flex;vertical-align:-7px;margin-right:9px}
+.bar h1 .title-ic .svgi{width:28px;height:28px;stroke-width:1.9}
 .msheet .sh{margin:0 0 15px;font-size:13px;color:var(--muted)}
 .opt{width:100%;text-align:left;border:0;background:var(--sun);box-shadow:var(--sh-out);border-radius:16px;
   padding:15px 17px;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:13px;font-weight:600;font-size:15px}
@@ -310,7 +310,7 @@ function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.remov
 function rememberNav(){state.nav={t:curType,p:curProj&&curProj.id,r:curRep&&curRep.id};save();}
 function goProjs(k){curType=k;curProj=curRep=null;rememberNav();
   $('#btnBack').style.display = (k===HOME_TYPE)?'none':'';
-  $('#barTitle').innerHTML=`<span class="title-ic">${ic(TYPES[k].icon,21)}</span>${esc(TYPES[k].name)}`;
+  $('#barTitle').innerHTML=`<span class="title-ic">${ic(TYPES[k].icon,28)}</span>${esc(TYPES[k].name)}`;
   const n=state.types[k].length;$('#barSub').textContent=n?n+' folder'+(n>1?'s':''):'Tap + to add a folder';
   $('#barAction').style.display='none';
   const g=$('#projGrid');g.innerHTML='';
