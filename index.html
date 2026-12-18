@@ -116,6 +116,13 @@ table.loops td{padding:0}
 .opt small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;margin-top:2px}
 .opt.prim{background:linear-gradient(180deg,#4d8bff,#2f76f6);color:#fff;box-shadow:0 6px 16px rgba(47,118,246,.34);justify-content:center}
 .opt.go{background:linear-gradient(180deg,#19bd90,#12a07a);color:#fff;box-shadow:0 6px 16px rgba(18,160,122,.3);justify-content:center}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:4px}
+.tile{border:0;background:var(--sun);box-shadow:var(--sh-out);border-radius:18px;cursor:pointer;
+  height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  font-weight:700;font-size:13.5px;text-align:center;padding:8px;line-height:1.25}
+.tile:active{box-shadow:var(--sh-in)}
+.tile .ic{font-size:25px;line-height:1}
+.tile.danger{color:#d2495c}
 .inrow{display:flex;gap:9px;margin-bottom:12px}
 .inrow input,.inrow select{font:inherit;font-size:16px;padding:14px 15px;border:0;border-radius:14px;
   background:var(--sun);box-shadow:var(--sh-in);outline:0;min-width:0}
@@ -310,9 +317,8 @@ function goReps(p){curProj=p;curRep=null;rememberNav();
 }
 function goRep(r){curRep=r;rememberNav();
   $('#btnBack').style.display='';$('#barTitle').textContent=TYPES[curType].title;$('#barSub').textContent=curProj.name;
-  $('#barAction').style.display='';$('#barAction').textContent='Delete';
-  $('#barAction').onclick=()=>{if(!confirm('Delete this report?'))return;
-    curProj.reports=curProj.reports.filter(x=>x.id!==r.id);save();goReps(curProj);};
+  $('#barAction').style.display='';$('#barAction').textContent='\u2022\u2022\u2022';
+  $('#barAction').onclick=()=>reportMenu(r);
   $('#secTitle').textContent=TYPES[curType].sec;$('#btnAddLoop').textContent=TYPES[curType].add;
   $('#loopEmpty').innerHTML=`Nothing yet.<br>Tap <b>${TYPES[curType].add}</b> to start.`;
   renderReport();show('vRep');
@@ -755,15 +761,60 @@ function stem(){return `${(curRep.location||'Report').replace(/[^A-Za-z0-9]+/g,'
 function dl(n,u){const a=document.createElement('a');a.download=n;a.href=u;document.body.appendChild(a);a.click();a.remove();}
 function isize(s){return new Promise(r=>{const i=new Image();i.onload=()=>r({w:i.width,h:i.height});i.src=s;});}
 
+function reportMenu(r){
+  modal(`<h3>Report</h3><p class="sh">${esc(r.location||'(no location)')} \u00B7 ${esc(r.date||'')}</p>
+    <div class="tiles">
+      <button class="tile" id="tShare"><span class="ic">\u{1F4E4}</span>Share</button>
+      <button class="tile" id="tPhoto"><span class="ic">\u{1F5BC}\uFE0F</span>Save as Photo</button>
+      <button class="tile" id="tPdf"><span class="ic">\u{1F4C4}</span>Save as PDF</button>
+      <button class="tile danger" id="tDel"><span class="ic">\u{1F5D1}\uFE0F</span>Delete</button>
+    </div>`);
+  $('#tShare').onclick=()=>shareReport();
+  $('#tPhoto').onclick=()=>$('#btnPng').onclick();
+  $('#tPdf').onclick=()=>$('#btnPdf').onclick();
+  $('#tDel').onclick=()=>{closeModal();
+    if(!confirm('Delete this report?'))return;
+    curProj.reports=curProj.reports.filter(x=>x.id!==r.id);save();goReps(curProj);};
+}
+function dataToFile(dataUrl,name,type){
+  const b=atob(dataUrl.split(',')[1]),u=new Uint8Array(b.length);
+  for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  return new File([u],name,{type});
+}
+async function shareFiles(files,title){
+  if(navigator.canShare&&navigator.canShare({files})){
+    try{await navigator.share({files,title});return true;}catch(e){if(e&&e.name==='AbortError')return true;}
+  }
+  return false;
+}
+async function shareReport(){
+  modal(`<h3>Share</h3><p class="sh">Preparing the report\u2026</p><div class="bar2"><i style="width:60%"></i></div>`);
+  try{
+    const c=await snap(2);
+    curRep.thumb=(await snap(0.45)).toDataURL('image/jpeg',.72);save();
+    const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:'mm',format:'a4'});
+    pdf.addImage(c.toDataURL('image/jpeg',.93),'JPEG',0,0,210,297);
+    const files=[new File([pdf.output('blob')],stem()+'.pdf',{type:'application/pdf'})];
+    const keys=Object.keys(curRep.photos||{});
+    for(const k of keys) files.push(dataToFile(curRep.photos[k].data,curRep.photos[k].name,'image/jpeg'));
+    closeModal();
+    if(await shareFiles(files,stem())) return;
+    toast('Sharing is not available here \u2014 use Export instead');
+  }catch(e){closeModal();toast('Could not share: '+e.message);}
+}
 $('#btnPng').onclick=async()=>{
   modal(`<h3>Preview</h3><p class="sh">Rendering the page…</p><div class="bar2"><i style="width:60%"></i></div>`);
   const c=await snap(2),url=c.toDataURL('image/png');
   curRep.thumb=(await snap(0.45)).toDataURL('image/jpeg',.72);save();
   modal(`<h3>Preview</h3><p class="sh">This is what will be saved</p>
     <div class="prevbox"><img src="${url}" alt=""></div>
-    <button class="opt go" id="ok">Save this PNG</button>
+    <button class="opt go" id="ok">Save to Photos</button>
     <button class="opt" id="no"><span class="ic">↩︎</span><span>Back to the form</span></button>`);
-  $('#ok').onclick=()=>{dl(stem()+'_preview.png',url);closeModal();toast('Preview PNG saved');};
+  $('#ok').onclick=async()=>{
+    closeModal();
+    const f=dataToFile(url,stem()+'.png','image/png');
+    if(await shareFiles([f],stem())){toast('Choose \u201CSave Image\u201D to put it in Photos');return;}
+    dl(stem()+'.png',url);toast('PNG saved to your downloads');};
   $('#no').onclick=closeModal;
 };
 $('#btnPdf').onclick=async()=>{
