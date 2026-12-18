@@ -384,11 +384,29 @@ function fieldFlow(lp,i,ci){
   const [k,label,kind]=cols[ci];
   cellMenu(lp,k,label,kind,i,()=>fieldFlow(lp,i,ci+1));
 }
-$('#btnAddLoop').onclick=()=>{
+function reallyAddLoop(){
   const lp={id:'',r:'',l:'',i:'',iU:'MΩ',ph:{}};
   curRep.loops.push(lp);save();renderReport();
   setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}),60);
   fieldFlow(lp,curRep.loops.length-1,0);
+}
+$('#btnAddLoop').onclick=()=>{
+  if(curRep.location&&curRep.location.trim()){reallyAddLoop();return;}
+  modal(`<h3>Location is empty</h3><p class="sh">Fill it in now so it is not forgotten when the report goes out</p>
+    <button class="opt even" id="lfill"><span class="ic">\u{1F4CD}</span><span>Fill in Location now</span></button>
+    <button class="opt even" id="lskip"><span class="ic">\u27A1\uFE0F</span><span>Add the loop anyway</span></button>`);
+  $('#lskip').onclick=reallyAddLoop;
+  $('#lfill').onclick=()=>{
+    modal(`<h3>Location</h3><p class="sh">How do you want to fill it?</p>
+      <button class="opt" id="a"><span class="ic">\u{1F4F7}</span><span>Scan text<small>Only what is inside the frame is read</small></span></button>
+      <button class="opt" id="d"><span class="ic">\u{1F5BC}\uFE0F</span><span>Pick a photo</span></button>
+      <button class="opt" id="b"><span class="ic">\u2328\uFE0F</span><span>Type it myself</span></button>`);
+    const done=(v,u,ph)=>{curRep.location=v;if(ph)curRep.photos['Location']=ph;save();renderReport();};
+    $('#a').onclick=()=>openScanner('Location',false,done,true,reallyAddLoop);
+    $('#d').onclick=()=>pickFromDevice('Location',false,done,true,reallyAddLoop);
+    $('#b').onclick=()=>ask('Location','Where was this measured?','e.g. A12 12.123 R DS',curRep.location,
+      v=>{curRep.location=v;save();renderReport();},reallyAddLoop);
+  };
 };
 
 function cellMenu(lp,key,label,kind,idx,next){
@@ -402,13 +420,14 @@ function cellMenu(lp,key,label,kind,idx,next){
     ${next?`<button class="opt go" id="n"><span class="ic">➡️</span><span>Skip to the next field</span></button>`:''}`);
   if(next)$('#n').onclick=next;
   const OC='Open Circuit';
+  const norm=v=>/^[0-9][0-9.,]*$/.test(v)?v.replace(/,/g,'.'):v;
   const spread=v=>{ if(v===OC&&(key==='r'||key==='l')){lp.r=OC;lp.l=OC;lp._skipL=(key==='r');} };
-  const fill=(v,u,ph)=>{lp[key]=v;if(u)lp[key+'U']=u;spread(v);
+  const fill=(v0,u,ph)=>{const v=norm(v0);lp[key]=v;if(u)lp[key+'U']=u;spread(v);
     if(ph){lp.ph=lp.ph||{};lp.ph[key]=ph;}save();renderReport();};
   $('#a').onclick=()=>openScanner(title,kind==='unit',fill,false,next);
   $('#d').onclick=()=>pickFromDevice(title,kind==='unit',fill,false,next);
-  $('#b').onclick=()=>askUnit(title,lp[key],kind==='unit'?(lp[key+'U']||'MΩ'):null,(v,u)=>{
-    lp[key]=v;if(u)lp[key+'U']=u;spread(v);save();renderReport();},next);
+  $('#b').onclick=()=>askUnit(title,lp[key],kind==='unit'?(lp[key+'U']||'MΩ'):null,(v0,u)=>{
+    const v=norm(v0);lp[key]=v;if(u)lp[key+'U']=u;spread(v);save();renderReport();},next);
   $('#c').onclick=()=>{lp[key]='';if(lp.ph)delete lp.ph[key];save();renderReport();closeModal();};
 }
 $('#fLocation').onclick=()=>{
