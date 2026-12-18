@@ -41,7 +41,7 @@ button{font:inherit;color:inherit}
 .pcard:active{transform:scale(.97)}
 .pcard .nm{font-weight:700;font-size:15px;line-height:1.3;word-break:break-word}
 .pcard .ct{font-size:12px;color:var(--muted);font-weight:500;margin-top:8px}
-.pcard .ic{font-size:26px;margin-bottom:10px}
+.pcard .ic{margin-bottom:10px;color:#10151c;display:flex}
 .addcard{border-radius:22px;min-height:120px;background:var(--sun);box-shadow:var(--sh-out);
   border:2px dashed #c6cdd9;display:grid;place-items:center;cursor:pointer}
 .addcard:active{box-shadow:var(--sh-in)}
@@ -61,7 +61,7 @@ button{font:inherit;color:inherit}
 .pill{background:var(--sun);border-radius:14px;box-shadow:var(--sh-in);padding:13px 15px;min-height:46px;
   display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:500}
 .pill.ph{color:#aeb7c4;font-weight:400}
-.pill .clip{margin-left:auto;font-size:12px}
+.pill .clip{margin-left:auto;display:flex;color:var(--muted)}
 
 .sechead{display:flex;align-items:center;gap:10px;margin:22px 0 12px}
 .sechead h2{font-size:17px;margin:0;font-weight:700;flex:1}
@@ -91,7 +91,7 @@ table.loops td{padding:0}
   background:linear-gradient(180deg,#4d8bff,#2f76f6);color:#fff;font-size:16px;font-weight:400;
   box-shadow:0 4px 10px rgba(47,118,246,.3);display:grid;place-items:center;line-height:1}
 .cellplus:active{transform:translateY(1px)}
-.delrow{width:30px;height:32px;border:0;border-radius:9px;background:var(--sun);box-shadow:var(--sh-out);
+.delrow{width:30px;height:32px;display:grid;place-items:center;border:0;border-radius:9px;background:var(--sun);box-shadow:var(--sh-out);
   cursor:pointer;color:#d2495c;font-size:14px}
 
 .actions{display:flex;gap:11px;margin:24px 0 10px;flex-wrap:wrap}
@@ -117,7 +117,8 @@ table.loops td{padding:0}
 .opt{width:100%;text-align:left;border:0;background:var(--sun);box-shadow:var(--sh-out);border-radius:16px;
   padding:15px 17px;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:13px;font-weight:600;font-size:15px}
 .opt:active{box-shadow:var(--sh-in)}
-.opt .ic{font-size:21px;width:26px;text-align:center}
+.opt .ic{width:26px;display:flex;align-items:center;justify-content:center;color:#10151c}
+.svgi{display:block}
 .opt small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;margin-top:2px}
 .opt.prim{background:linear-gradient(180deg,#4d8bff,#2f76f6);color:#fff;box-shadow:0 6px 16px rgba(47,118,246,.34);justify-content:center}
 .opt.go{background:linear-gradient(180deg,#19bd90,#12a07a);color:#fff;box-shadow:0 6px 16px rgba(18,160,122,.3);justify-content:center}
@@ -125,7 +126,7 @@ table.loops td{padding:0}
   padding:14px 16px;margin:18px 0 10px;cursor:pointer;display:flex;align-items:center;gap:10px;
   font-weight:700;font-size:15px}
 .phhead:active{box-shadow:var(--sh-in)}
-.phhead .cv{display:inline-block;transition:transform .18s;font-size:17px;color:var(--muted)}
+.phhead .cv{display:flex;transition:transform .18s;color:var(--muted)}
 .phhead.open .cv{transform:rotate(90deg)}
 .phhead .n{margin-left:auto;font-size:12.5px;color:var(--muted);font-weight:600}
 .opt.even{height:58px;padding:0 18px;margin-bottom:10px}
@@ -232,7 +233,7 @@ table.loops td{padding:0}
     <div class="empty-note" id="loopEmpty">Nothing yet.<br>Tap <b>Add Loop</b> to start.</div>
 
     <div id="photosWrap" style="display:none">
-      <button class="phhead" id="phToggle"><span class="cv">›</span>
+      <button class="phhead" id="phToggle"><span class="cv" id="phCv"></span>
         <span>Attached photos</span><span class="n" id="phCount"></span></button>
       <div class="pstrip" id="pstrip" hidden></div>
     </div>
@@ -246,6 +247,28 @@ table.loops td{padding:0}
 <div id="a4host"></div>
 
 <script>
+/* ===================== icons ===================== */
+const ICON={
+ share:'<path d="M12 15V4m0 0L8.5 7.5M12 4l3.5 3.5"/><path d="M4 13v4.5A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/>',
+ image:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.4"/><path d="M4 17l4.2-4.2a1.6 1.6 0 0 1 2.3 0L14 16m0 0l1.8-1.8a1.6 1.6 0 0 1 2.3 0L20 16"/>',
+ doc:'<path d="M14 3H7.5A1.5 1.5 0 0 0 6 4.5v15A1.5 1.5 0 0 0 7.5 21h9a1.5 1.5 0 0 0 1.5-1.5V7z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 16.5h4"/>',
+ box:'<path d="M3.5 7.8 12 3.5l8.5 4.3v8.4L12 20.5 3.5 16.2z"/><path d="M3.5 7.8 12 12m0 0 8.5-4.2M12 12v8.5"/>',
+ trash:'<path d="M4.5 6.5h15"/><path d="M9.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v1.5"/><path d="M6.5 6.5 7.4 19a1.6 1.6 0 0 0 1.6 1.5h6a1.6 1.6 0 0 0 1.6-1.5l.9-12.5"/><path d="M10.5 10v6.5M13.5 10v6.5"/>',
+ back:'<path d="M9.5 6.5 4 12l5.5 5.5"/><path d="M4 12h11a5 5 0 0 1 5 5v1"/>',
+ camera:'<path d="M3.5 8.5A1.5 1.5 0 0 1 5 7h2.2l1.1-1.8a1.5 1.5 0 0 1 1.3-.7h4.8a1.5 1.5 0 0 1 1.3.7L16.8 7H19a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/><circle cx="12" cy="12.8" r="3.4"/>',
+ keyboard:'<rect x="2.5" y="6" width="19" height="12" rx="2.2"/><path d="M6 9.5h.01M9.5 9.5h.01M13 9.5h.01M16.5 9.5h.01M6 12.8h.01M9.5 12.8h.01M13 12.8h.01M16.5 12.8h.01M8.5 15.8h7" stroke-linecap="round"/>',
+ next:'<path d="M4 12h14"/><path d="m13.5 7 5 5-5 5"/>',
+ refresh:'<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5V9h-4.5"/>',
+ pin:'<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>',
+ folder:'<path d="M3.5 7.2A1.7 1.7 0 0 1 5.2 5.5h3.4l2 2.4h8.2a1.7 1.7 0 0 1 1.7 1.7v8.2a1.7 1.7 0 0 1-1.7 1.7H5.2a1.7 1.7 0 0 1-1.7-1.7z"/>',
+ loop:'<path d="M20 12a8 8 0 1 1-3.3-6.5"/><path d="M20 4.2v4.4h-4.4"/><circle cx="12" cy="12" r="2.4"/>',
+ drop:'<path d="M12 3.2s6 6.3 6 10.2a6 6 0 0 1-12 0c0-3.9 6-10.2 6-10.2z"/><path d="M9.4 14.2a2.8 2.8 0 0 0 2.2 2.4" stroke-linecap="round"/>',
+ clip:'<path d="M20 11.5 12.3 19a4.6 4.6 0 1 1-6.5-6.5l7.8-7.7a3.1 3.1 0 1 1 4.4 4.4l-7.7 7.7a1.6 1.6 0 1 1-2.2-2.2l7-7"/>',
+ chevron:'<path d="m9 5.5 6.5 6.5L9 18.5"/>',
+ close:'<path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5"/>'
+};
+function ic(n,sz){return `<svg class="svgi" viewBox="0 0 24 24" width="${sz||22}" height="${sz||22}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]||''}</svg>`;}
+
 /* ===================== storage ===================== */
 let state={types:{loop:[],drip:[]}};
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('loopApp',1);
@@ -260,9 +283,9 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600);}
 
-const TYPES={loop:{name:'Loop',icon:'🔁',title:'Loop Measurement Report',sec:'Loop Records',add:'Add Loop',
+const TYPES={loop:{name:'Loop',icon:'loop',title:'Loop Measurement Report',sec:'Loop Records',add:'Add Loop',
                    cols:[['id','Loop ID','text'],['r','Loop Resistance Ω','num'],['l','Loop Inductance µH','num'],['i','Cable Insulation','unit']]},
-             drip:{name:'DRIP',icon:'💧',title:'DRIP Measurement Report',sec:'DRIP Records',add:'Add DRIP',
+             drip:{name:'DRIP',icon:'drop',title:'DRIP Measurement Report',sec:'DRIP Records',add:'Add DRIP',
                    cols:[['id','DRIP ID','text'],['r','Resistance Ω','num'],['l','Voltage V','num'],['i','Insulation','unit']]}};
 const UNITS=['Ω','kΩ','MΩ','GΩ'];
 
@@ -277,7 +300,7 @@ function goTypes(){curType=curProj=curRep=null;rememberNav();
   const g=$('#typeGrid');g.innerHTML='';
   for(const k of Object.keys(TYPES)){
     const n=state.types[k].length,b=document.createElement('button');b.className='pcard';
-    b.innerHTML=`<div class="ic">${TYPES[k].icon}</div><div><div class="nm">${TYPES[k].name}</div>
+    b.innerHTML=`<div class="ic">${ic(TYPES[k].icon,30)}</div><div><div class="nm">${TYPES[k].name}</div>
       <div class="ct">${n} folder${n===1?'':'s'}</div></div>`;
     b.onclick=()=>goProjs(k);g.appendChild(b);
   }
@@ -290,7 +313,7 @@ function goProjs(k){curType=k;curProj=curRep=null;rememberNav();
   const g=$('#projGrid');g.innerHTML='';
   state.types[k].forEach(p=>{
     const b=document.createElement('button');b.className='pcard';
-    b.innerHTML=`<div class="ic">📁</div><div><div class="nm">${esc(p.name)}</div>
+    b.innerHTML=`<div class="ic">${ic('folder',30)}</div><div><div class="nm">${esc(p.name)}</div>
       <div class="ct">${p.reports.length} report${p.reports.length===1?'':'s'}</div></div>`;
     b.onclick=()=>goReps(p);g.appendChild(b);
   });
@@ -364,7 +387,7 @@ function renderReport(){
       tr.appendChild(td);
     });
     const td=document.createElement('td');
-    const d=document.createElement('button');d.className='delrow';d.textContent='✕';
+    const d=document.createElement('button');d.className='delrow';d.innerHTML=ic('close',15);
     d.onclick=()=>{
       const n=loopPhotoCount(lp);
       const who=lp.id?lp.id:'this loop';
@@ -376,7 +399,7 @@ function renderReport(){
   renderPhotos();
 }
 function setPill(sel,val,ph,photo){const e=$(sel);e.textContent=val||ph;e.classList.toggle('ph',!val);
-  if(photo){const s=document.createElement('span');s.className='clip';s.textContent='📎';e.appendChild(s);}}
+  if(photo){const s=document.createElement('span');s.className='clip';s.innerHTML=ic('clip',15);e.appendChild(s);}}
 function fieldFlow(lp,i,ci){
   const cols=TYPES[curType].cols;
   while(ci<cols.length && cols[ci][0]==='l' && lp._skipL){delete lp._skipL;ci++;}
@@ -393,14 +416,14 @@ function reallyAddLoop(){
 $('#btnAddLoop').onclick=()=>{
   if(curRep.location&&curRep.location.trim()){reallyAddLoop();return;}
   modal(`<h3>Location is empty</h3><p class="sh">Fill it in now so it is not forgotten when the report goes out</p>
-    <button class="opt even" id="lfill"><span class="ic">\u{1F4CD}</span><span>Fill in Location now</span></button>
-    <button class="opt even" id="lskip"><span class="ic">\u27A1\uFE0F</span><span>Add the loop anyway</span></button>`);
+    <button class="opt even" id="lfill"><span class="ic">${ic('pin')}</span><span>Fill in Location now</span></button>
+    <button class="opt even" id="lskip"><span class="ic">${ic('next')}</span><span>Add the loop anyway</span></button>`);
   $('#lskip').onclick=reallyAddLoop;
   $('#lfill').onclick=()=>{
     modal(`<h3>Location</h3><p class="sh">How do you want to fill it?</p>
-      <button class="opt" id="a"><span class="ic">\u{1F4F7}</span><span>Scan text<small>Only what is inside the frame is read</small></span></button>
-      <button class="opt" id="d"><span class="ic">\u{1F5BC}\uFE0F</span><span>Pick a photo</span></button>
-      <button class="opt" id="b"><span class="ic">\u2328\uFE0F</span><span>Type it myself</span></button>`);
+      <button class="opt" id="a"><span class="ic">${ic('camera')}</span><span>Scan text<small>Only what is inside the frame is read</small></span></button>
+      <button class="opt" id="d"><span class="ic">${ic('image')}</span><span>Pick a photo</span></button>
+      <button class="opt" id="b"><span class="ic">${ic('keyboard')}</span><span>Type it myself</span></button>`);
     const done=(v,u,ph)=>{curRep.location=v;if(ph)curRep.photos['Location']=ph;save();renderReport();};
     $('#a').onclick=()=>openScanner('Location',false,done,true,reallyAddLoop);
     $('#d').onclick=()=>pickFromDevice('Location',false,done,true,reallyAddLoop);
@@ -413,11 +436,11 @@ function cellMenu(lp,key,label,kind,idx,next){
   const title=`${label.replace(/\s*[ΩµVA].*$/,'').trim()} — ${lp.id||'no Loop ID'}`;
   if(kind==='text'){ask(label,'Type it in','e.g. 11',lp[key],v=>{lp[key]=v;save();renderReport();},next);return;}
   modal(`<h3>${esc(title)}</h3><p class="sh">How do you want to fill it?</p>
-    <button class="opt" id="a"><span class="ic">📷</span><span>Scan the meter<small>Hold the frame over the display</small></span></button>
-    <button class="opt" id="d"><span class="ic">🖼️</span><span>Pick a photo<small>Read a picture already on this phone</small></span></button>
-    <button class="opt" id="b"><span class="ic">⌨️</span><span>Type it myself</span></button>
-    <button class="opt" id="c"><span class="ic">🗑️</span><span>Clear</span></button>
-    ${next?`<button class="opt go" id="n"><span class="ic">➡️</span><span>Skip to the next field</span></button>`:''}`);
+    <button class="opt" id="a"><span class="ic">${ic('camera')}</span><span>Scan the meter<small>Hold the frame over the display</small></span></button>
+    <button class="opt" id="d"><span class="ic">${ic('image')}</span><span>Pick a photo<small>Read a picture already on this phone</small></span></button>
+    <button class="opt" id="b"><span class="ic">${ic('keyboard')}</span><span>Type it myself</span></button>
+    <button class="opt" id="c"><span class="ic">${ic('trash')}</span><span>Clear</span></button>
+    ${next?`<button class="opt go" id="n"><span class="ic">${ic('next')}</span><span>Skip to the next field</span></button>`:''}`);
   if(next)$('#n').onclick=next;
   const OC='Open Circuit';
   const norm=v=>/^[0-9][0-9.,]*$/.test(v)?v.replace(/,/g,'.'):v;
@@ -433,9 +456,9 @@ function cellMenu(lp,key,label,kind,idx,next){
 $('#fLocation').onclick=()=>{
   modal(`<h3>Location</h3><p class="sh">How do you want to fill it?</p>
     <button class="opt" id="a"><span class="ic">📷</span><span>Scan text<small>Only what is inside the frame is read</small></span></button>
-    <button class="opt" id="d"><span class="ic">🖼️</span><span>Pick a photo<small>Read a picture already on this phone</small></span></button>
-    <button class="opt" id="b"><span class="ic">⌨️</span><span>Type it myself</span></button>
-    <button class="opt" id="c"><span class="ic">🗑️</span><span>Clear</span></button>`);
+    <button class="opt" id="d"><span class="ic">${ic('image')}</span><span>Pick a photo<small>Read a picture already on this phone</small></span></button>
+    <button class="opt" id="b"><span class="ic">${ic('keyboard')}</span><span>Type it myself</span></button>
+    <button class="opt" id="c"><span class="ic">${ic('trash')}</span><span>Clear</span></button>`);
   const fillLoc=(v,u,ph)=>{curRep.location=v;if(ph)curRep.photos['Location']=ph;save();renderReport();};
   $('#a').onclick=()=>openScanner('Location',false,fillLoc,true);
   $('#d').onclick=()=>pickFromDevice('Location',false,fillLoc,true);
@@ -464,6 +487,7 @@ function renderPhotos(){
   $('#phCount').textContent=ps.length;
   const open=!!curRep.photosOpen;
   $('#phToggle').classList.toggle('open',open);
+  $('#phCv').innerHTML=ic('chevron',17);
   $('#pstrip').hidden=!open;
   const s=$('#pstrip');s.innerHTML='';
   ps.forEach(ph=>{const d=document.createElement('div');d.className='pth';
@@ -490,8 +514,8 @@ function twoBtn(next){return next
   : `<button class="opt prim" id="ok">Save</button>`;}
 function confirmBox(title,msg,yesLabel,onYes){
   modal(`<h3>${esc(title)}</h3><p class="sh">${esc(msg)}</p>
-    <button class="opt even" id="cyes" style="color:#d2495c"><span class="ic">\u{1F5D1}\uFE0F</span><span>${esc(yesLabel)}</span></button>
-    <button class="opt even" id="cno"><span class="ic">\u21A9\uFE0E</span><span>Cancel</span></button>`);
+    <button class="opt even" id="cyes" style="color:#d2495c"><span class="ic">${ic('trash')}</span><span>${esc(yesLabel)}</span></button>
+    <button class="opt even" id="cno"><span class="ic">${ic('back')}</span><span>Cancel</span></button>`);
   $('#cyes').onclick=()=>{closeModal();onYes();};
   $('#cno').onclick=closeModal;
 }
@@ -679,7 +703,7 @@ async function openScanner(title,withUnit,done,textMode,next){
         <div class="live" id="lv"></div><div class="hint" id="hn">fill the frame with the numbers</div></div></div>
     <button class="shot" id="shot"></button>
     <div style="height:10px"></div>
-    <button class="opt" id="pick"><span class="ic">🖼️</span><span>Use a photo instead</span></button>`);
+    <button class="opt" id="pick"><span class="ic">${ic('image')}</span><span>Use a photo instead</span></button>`);
   const v=$('#vid');
   try{
     camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},
@@ -777,7 +801,7 @@ async function analyse(title,cropData,fullData,withUnit,done,textMode,next){
       ${withUnit?`<select id="iu">${UNITS.map(u=>`<option ${u===uG?'selected':''}>${u}</option>`).join('')}</select>`:''}</div>
     <button class="opt go" id="ok">Save + attach photo</button>
     ${next?`<button class="opt prim" id="nx">Save + next field \u2192</button>`:''}
-    <button class="opt" id="again"><span class="ic">🔄</span><span>Scan again</span></button>`);
+    <button class="opt" id="again"><span class="ic">${ic('refresh')}</span><span>Scan again</span></button>`);
   document.querySelectorAll('.cand').forEach(b=>b.onclick=()=>{$('#iv').value=b.dataset.v;});
   $('#again').onclick=()=>openScanner(title,withUnit,done,textMode,next);
   const commit=()=>{const v=$('#iv').value.trim(),u=$('#iu')?$('#iu').value:null;
@@ -903,10 +927,10 @@ async function shareOne(which){
 function shareMenu(){
   const n=allPhotos().length;
   modal(`<h3>Share</h3><p class="sh" id="shStatus">${shareKit&&shareKit.ready?'ready to send':'preparing\u2026'}</p>
-    <button class="opt even" id="s1"><span class="ic">\u{1F5BC}\uFE0F</span><span>Share preview image</span></button>
-    <button class="opt even" id="s2"><span class="ic">\u{1F4C4}</span><span>Share PDF</span></button>
-    <button class="opt even" id="s3"><span class="ic">\u{1F4E6}</span><span>Share PDF + ${n} photo${n===1?'':'s'}</span></button>
-    <button class="opt even" id="s0"><span class="ic">\u21A9\uFE0E</span><span>Back</span></button>`);
+    <button class="opt even" id="s1"><span class="ic">${ic('image')}</span><span>Share preview image</span></button>
+    <button class="opt even" id="s2"><span class="ic">${ic('doc')}</span><span>Share PDF</span></button>
+    <button class="opt even" id="s3"><span class="ic">${ic('box')}</span><span>Share PDF + ${n} photo${n===1?'':'s'}</span></button>
+    <button class="opt even" id="s0"><span class="ic">${ic('back')}</span><span>Back</span></button>`);
   $('#s1').onclick=()=>shareOne('png');
   $('#s2').onclick=()=>shareOne('pdf');
   $('#s3').onclick=()=>shareOne('zip');
@@ -915,10 +939,10 @@ function shareMenu(){
 function reportMenu(r){
   prepareShare();
   modal(`<h3>Report</h3><p class="sh">${esc(r.location||'(no location)')} \u00B7 ${esc(r.date||'')}</p>
-    <button class="opt even" id="tShare"><span class="ic">\u{1F4E4}</span><span>Share</span></button>
-    <button class="opt even" id="tPhoto"><span class="ic">\u{1F5BC}\uFE0F</span><span>Save as Photo</span></button>
-    <button class="opt even" id="tPdf"><span class="ic">\u{1F4C4}</span><span>Save as PDF</span></button>
-    <button class="opt even" id="tDel" style="color:#d2495c"><span class="ic">\u{1F5D1}\uFE0F</span><span>Delete</span></button>`);
+    <button class="opt even" id="tShare"><span class="ic">${ic('share')}</span><span>Share</span></button>
+    <button class="opt even" id="tPhoto"><span class="ic">${ic('image')}</span><span>Save as Photo</span></button>
+    <button class="opt even" id="tPdf"><span class="ic">${ic('doc')}</span><span>Save as PDF</span></button>
+    <button class="opt even" id="tDel" style="color:#d2495c"><span class="ic">${ic('trash')}</span><span>Delete</span></button>`);
   $('#tShare').onclick=shareMenu;
   $('#tPhoto').onclick=()=>savePhotoFlow();
   $('#tPdf').onclick=()=>exportFlow();
@@ -958,7 +982,7 @@ async function savePhotoFlow(){
   modal(`<h3>Preview</h3><p class="sh">This is what will be saved</p>
     <div class="prevbox"><img src="${url}" alt=""></div>
     <button class="opt go" id="ok">Save to Photos</button>
-    <button class="opt" id="no"><span class="ic">↩︎</span><span>Back to the form</span></button>`);
+    <button class="opt" id="no"><span class="ic">${ic('back')}</span><span>Back to the form</span></button>`);
   $('#ok').onclick=async()=>{
     closeModal();
     const f=dataToFile(url,stem()+'.png','image/png');
