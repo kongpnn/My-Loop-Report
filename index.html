@@ -44,7 +44,7 @@ button{font:inherit;color:inherit}
 .pcard:active{transform:scale(.97)}
 .pcard .nm{font-weight:700;font-size:15px;line-height:1.3;word-break:break-word}
 .pcard .ct{font-size:12px;color:var(--muted);font-weight:500;margin-top:8px}
-.pcard .ic{margin-bottom:10px;color:#10151c;display:flex}
+.pcard .ic{margin-bottom:10px;color:var(--ink);display:flex}
 .addcard{border-radius:22px;min-height:120px;background:var(--sun);box-shadow:var(--sh-out);
   border:2px dashed #c6cdd9;display:grid;place-items:center;cursor:pointer}
 .addcard:active{box-shadow:var(--sh-in)}
@@ -82,7 +82,7 @@ button{font:inherit;color:inherit}
   background:#fff;color:#10151c;box-shadow:0 1px 4px rgba(0,0,0,.12);white-space:nowrap}
 .qchip.oc{background:#fde8eb;color:#c0344a}
 .pillcam{flex:0 0 auto;border:0;background:transparent;width:38px;height:38px;display:grid;place-items:center;
-  color:#10151c;cursor:pointer;border-radius:11px}
+  color:var(--ink);cursor:pointer;border-radius:11px}
 .pillcam:active{box-shadow:var(--sh-in)}
 
 .sechead{display:flex;align-items:center;gap:10px;margin:22px 0 12px}
@@ -117,7 +117,7 @@ table.loops td{padding:0}
 .cellv.idcell input{text-align:left}
 .rowbtns{display:flex;gap:6px}
 .camrow{width:30px;height:36px;display:grid;place-items:center;border:0;border-radius:9px;background:var(--sun);
-  box-shadow:var(--sh-out);cursor:pointer;color:#10151c;margin:7px 0}
+  box-shadow:var(--sh-out);cursor:pointer;color:var(--ink);margin:7px 0}
 .camrow:active{box-shadow:var(--sh-in)}
 .cellv.ph{color:#b9c1cd;font-weight:400}
 .delrow{width:30px;height:36px;display:grid;place-items:center;border:0;border-radius:9px;background:var(--sun);box-shadow:var(--sh-out);
@@ -148,7 +148,7 @@ table.loops td{padding:0}
 .opt{width:100%;text-align:left;border:0;background:var(--sun);box-shadow:var(--sh-out);border-radius:16px;
   padding:15px 17px;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:13px;font-weight:600;font-size:15px}
 .opt:active{box-shadow:var(--sh-in)}
-.opt .ic{width:26px;display:flex;align-items:center;justify-content:center;color:#10151c}
+.opt .ic{width:26px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
 .svgi{display:block}
 .opt small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;margin-top:2px}
 .opt.prim{background:linear-gradient(180deg,#4d8bff,#2f76f6);color:#fff;box-shadow:0 6px 16px rgba(47,118,246,.34);justify-content:center}
@@ -246,17 +246,32 @@ table.loops td{padding:0}
 
 /* ---- theme (gear next to the title on the home screen) ----
    the choice is shared with the BamBoe home page (same localStorage key) */
-html[data-theme="dark"]{--bg:#1c1e20;--card:#26292c;--ink:#e8eaec;--muted:#9aa0a6;--line:#34383c;--sun:#24272a;
+html[data-theme="dark"]{--bg:#1c1e20;--card:#26292c;--ink:#fff;--muted:#b9bec4;--line:#34383c;--sun:#24272a;
   --sh-out:6px 6px 14px rgba(0,0,0,.45),-6px -6px 14px rgba(255,255,255,.035);
   --sh-in:inset 3px 3px 7px rgba(0,0,0,.5),inset -3px -3px 7px rgba(255,255,255,.04);--pop:#26292c}
-html[data-theme="gray"]{--bg:#4b4f54;--card:#585d62;--ink:#f3f4f5;--muted:#c9cdd2;--line:#666b71;--sun:#53585d;
+html[data-theme="gray"]{--bg:#4b4f54;--card:#585d62;--ink:#fff;--muted:#dde0e4;--line:#666b71;--sun:#53585d;
   --sh-out:6px 6px 14px rgba(0,0,0,.28),-6px -6px 14px rgba(255,255,255,.06);
   --sh-in:inset 3px 3px 7px rgba(0,0,0,.3),inset -3px -3px 7px rgba(255,255,255,.07);--pop:#5a5f65}
 @media (prefers-color-scheme: dark){
-  html[data-theme="auto"]{--bg:#1c1e20;--card:#26292c;--ink:#e8eaec;--muted:#9aa0a6;--line:#34383c;--sun:#24272a;
+  html[data-theme="auto"]{--bg:#1c1e20;--card:#26292c;--ink:#fff;--muted:#b9bec4;--line:#34383c;--sun:#24272a;
     --sh-out:6px 6px 14px rgba(0,0,0,.45),-6px -6px 14px rgba(255,255,255,.035);
     --sh-in:inset 3px 3px 7px rgba(0,0,0,.5),inset -3px -3px 7px rgba(255,255,255,.04);--pop:#26292c}
 }
+/* two-colour themes */
+html[data-theme="cream"]{--bg:#f4ecdc;--card:#fffaf0;--ink:#3a2614;--muted:#7a5e43;--line:#e4d4b8;--sun:#efe3cc;--blue:#8b5a2b;
+  --sh-out:6px 6px 14px rgba(170,140,100,.38),-6px -6px 14px rgba(255,252,244,.95);
+  --sh-in:inset 3px 3px 7px rgba(170,140,100,.4),inset -3px -3px 7px rgba(255,252,244,.95);--pop:#fffaf0}
+html[data-theme="navy"]{--bg:#13233f;--card:#1b2f52;--ink:#fff;--muted:#c1cce0;--line:#2c4370;--sun:#182b4b;--blue:#ff8a1f;
+  --sh-out:6px 6px 14px rgba(0,0,0,.42),-6px -6px 14px rgba(255,255,255,.04);
+  --sh-in:inset 3px 3px 7px rgba(0,0,0,.45),inset -3px -3px 7px rgba(255,255,255,.05);--pop:#1b2f52}
+html[data-theme="navy"] .back,html[data-theme="navy"] .more,html[data-theme="navy"] .bgear,html[data-theme="navy"] .title-ic{color:#ff8a1f}
+html[data-theme="blueyellow"]{--bg:#1b4c9e;--card:#2257b0;--ink:#fff;--muted:#d3e0f7;--line:#3a6bc0;--sun:#1e52a7;--blue:#ffd43b;
+  --sh-out:6px 6px 14px rgba(5,20,60,.45),-6px -6px 14px rgba(255,255,255,.06);
+  --sh-in:inset 3px 3px 7px rgba(5,20,60,.45),inset -3px -3px 7px rgba(255,255,255,.07);--pop:#2257b0}
+html[data-theme="blueyellow"] .back,html[data-theme="blueyellow"] .more,html[data-theme="blueyellow"] .bgear,html[data-theme="blueyellow"] .title-ic{color:#ffd43b}
+html[data-theme="blueyellow"] .btn-blue,html[data-theme="blueyellow"] .opt.prim{background:linear-gradient(180deg,#ffe066,#ffd43b);color:#0c2850;box-shadow:0 6px 16px rgba(255,212,59,.28)}
+html[data-theme="navy"] .btn-blue,html[data-theme="navy"] .opt.prim{background:linear-gradient(180deg,#ffa04a,#ff8a1f);box-shadow:0 6px 16px rgba(255,138,31,.3)}
+html[data-theme="cream"] .btn-blue,html[data-theme="cream"] .opt.prim{background:linear-gradient(180deg,#a5703c,#8b5a2b);box-shadow:0 6px 16px rgba(139,90,43,.3)}
 html[data-theme] .msheet,html[data-theme] .sheet,html[data-theme] .modal,html[data-theme] .dlg{background:var(--card);color:var(--ink)}
 html[data-theme] .pth{background:var(--card)}
 html[data-theme] input,html[data-theme] select,html[data-theme] textarea{color:var(--ink)}
@@ -1164,6 +1179,9 @@ load().then(()=>{
   <button type="button" role="menuitemradio" data-theme="light"><span class="sw" style="background:#eef0f4"></span>Licht</button>
   <button type="button" role="menuitemradio" data-theme="dark"><span class="sw" style="background:#1c1e20"></span>Donker</button>
   <button type="button" role="menuitemradio" data-theme="gray"><span class="sw" style="background:#4b4f54"></span>Grijs</button>
+  <button type="button" role="menuitemradio" data-theme="cream"><span class="sw" style="background:linear-gradient(135deg,#f4ecdc 50%,#8b5a2b 50%)"></span>Bruin &amp; crème</button>
+  <button type="button" role="menuitemradio" data-theme="navy"><span class="sw" style="background:linear-gradient(135deg,#13233f 50%,#ff8a1f 50%)"></span>Oranje &amp; navy</button>
+  <button type="button" role="menuitemradio" data-theme="blueyellow"><span class="sw" style="background:linear-gradient(135deg,#1b4c9e 50%,#ffd43b 50%)"></span>Blauw &amp; geel</button>
 </div>
 <script>
 (function () {
