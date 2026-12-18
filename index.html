@@ -367,7 +367,7 @@ function renderReport(){
     const d=document.createElement('button');d.className='delrow';d.textContent='✕';
     d.onclick=()=>{
       const n=loopPhotoCount(lp);
-      const who=lp.id?`${TYPES[curType].name} ${lp.id}`:`row ${i+1}`;
+      const who=lp.id?lp.id:'this loop';
       confirmBox('Delete '+who, n?`Its ${n} photo${n>1?'s':''} will be removed too.`:'This row will be removed.',
         'Delete '+who, ()=>{curRep.loops.splice(i,1);save();renderReport();});};
     td.appendChild(d);tr.appendChild(td);B.appendChild(tr);
@@ -392,7 +392,7 @@ $('#btnAddLoop').onclick=()=>{
 };
 
 function cellMenu(lp,key,label,kind,idx,next){
-  const title=`${label.replace(/\s*[ΩµVA].*$/,'').trim()} — row ${lp.id||idx+1}`;
+  const title=`${label.replace(/\s*[ΩµVA].*$/,'').trim()} — ${lp.id||'no Loop ID'}`;
   if(kind==='text'){ask(label,'Type it in','e.g. 11',lp[key],v=>{lp[key]=v;save();renderReport();},next);return;}
   modal(`<h3>${esc(title)}</h3><p class="sh">How do you want to fill it?</p>
     <button class="opt" id="a"><span class="ic">📷</span><span>Scan the meter<small>Hold the frame over the display</small></span></button>
