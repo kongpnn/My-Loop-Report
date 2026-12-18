@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="nl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Report Scanner</title>
+<title>Loop Inspection</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js"></script>
@@ -245,7 +245,7 @@ table.loops td{padding:0}
 
 <div class="bar">
   <button class="back" id="btnBack" style="display:none">‹</button>
-  <div style="flex:1;min-width:0"><h1 id="barTitle">Loop Inspection</h1><div class="sub" id="barSub">Loading…</div></div>
+  <div style="flex:1;min-width:0"><h1 id="barTitle">Loop Inspection</h1><div class="sub" id="barSub">Laden…</div></div>
   <button class="btn btn-soft" id="barAction" style="display:none"></button>
 </div>
 
@@ -255,18 +255,18 @@ table.loops td{padding:0}
 
   <div class="view" id="vRep">
     <div class="frow">
-      <div class="field" style="flex:2"><div class="flab">Location</div><label class="pill inp"><input id="fLocation" placeholder="tap to type" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><span class="clip" id="locClip" hidden></span><button type="button" class="pillcam" id="locCam" aria-label="Scan or pick a photo" title="Scan or pick a photo"></button></label></div>
-      <div class="field"><div class="flab">Date</div><label class="pill inp dpill"><span id="fDateTxt" class="ph">tap to pick</span><input type="date" id="fDate" aria-label="Date"></label></div>
+      <div class="field" style="flex:2"><div class="flab">Locatie</div><label class="pill inp"><input id="fLocation" placeholder="typ hier" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><span class="clip" id="locClip" hidden></span><button type="button" class="pillcam" id="locCam" aria-label="Scannen of foto kiezen" title="Scannen of foto kiezen"></button></label></div>
+      <div class="field"><div class="flab">Datum</div><label class="pill inp dpill"><span id="fDateTxt" class="ph">tik om te kiezen</span><input type="date" id="fDate" aria-label="Datum"></label></div>
     </div>
-    <div class="field"><div class="flab">Notes</div><label class="pill inp"><input id="fNotes" placeholder="tap to type" autocomplete="off" enterkeyhint="done"><button type="button" class="pillcam" id="notesCam" aria-label="Take a photo for the notes" title="Take a photo for the notes"></button></label></div>
+    <div class="field"><div class="flab">Notitie</div><label class="pill inp"><input id="fNotes" placeholder="typ een notitie" autocomplete="off" enterkeyhint="done"><button type="button" class="pillcam" id="notesCam" aria-label="Foto bij de notitie" title="Foto bij de notitie"></button></label></div>
 
-    <div class="sechead"><h2 id="secTitle">Measurements</h2><button class="btn btn-blue" id="btnAddLoop">Add Loop</button></div>
+    <div class="sechead"><h2 id="secTitle">Metingen</h2><button class="btn btn-blue" id="btnAddLoop">Loop toevoegen</button></div>
     <div class="tscroll"><table class="loops"><thead id="loopHead"></thead><tbody id="loopBody"></tbody></table></div>
-    <div class="empty-note" id="loopEmpty">Nothing yet.<br>Tap <b>Add Loop</b> to start.</div>
+    <div class="empty-note" id="loopEmpty">Nog niets.<br>Tik op <b>Loop toevoegen</b> om te beginnen.</div>
 
     <div id="photosWrap" style="display:none">
       <button class="phhead" id="phToggle"><span class="cv" id="phCv"></span>
-        <span>Attached photos</span><span class="n" id="phCount"></span></button>
+        <span>Bijgevoegde foto’s</span><span class="n" id="phCount"></span></button>
       <div class="pstrip" id="pstrip" hidden></div>
     </div>
   </div>
@@ -298,7 +298,8 @@ const ICON={
  drop:'<path d="M12 3.2s6 6.3 6 10.2a6 6 0 0 1-12 0c0-3.9 6-10.2 6-10.2z"/><path d="M9.4 14.2a2.8 2.8 0 0 0 2.2 2.4" stroke-linecap="round"/>',
  clip:'<path d="M20 11.5 12.3 19a4.6 4.6 0 1 1-6.5-6.5l7.8-7.7a3.1 3.1 0 1 1 4.4 4.4l-7.7 7.7a1.6 1.6 0 1 1-2.2-2.2l7-7"/>',
  chevron:'<path d="m9 5.5 6.5 6.5L9 18.5"/>',
- close:'<path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5"/>'
+ close:'<path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5"/>',
+ pen:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'
 };
 function ic(n,sz){return `<svg class="svgi" viewBox="0 0 24 24" width="${sz||22}" height="${sz||22}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]||''}</svg>`;}
 
@@ -318,8 +319,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600);}
 
-const TYPES={loop:{name:'Loop Inspection',icon:'loop',title:'Loop Measurement Report',sec:'Measurements',add:'Add Loop',
-                   cols:[['id','Loop ID','text'],['r','Loop Resistance Ω','num'],['l','Loop Inductance µH','num'],['i','Cable Insulation','unit']]}};
+const TYPES={loop:{name:'Loop Inspection',icon:'loop',title:'Loop Meetrapport',sec:'Metingen',add:'Loop toevoegen',
+                   cols:[['id','Loop ID','text'],['r','Lusweerstand Ω','num'],['l','Lusinductie µH','num'],['i','Kabelisolatie','unit']]}};
 const UNITS=['Ω','kΩ','MΩ','GΩ'];
 const HOME_TYPE='loop';
 
@@ -331,19 +332,19 @@ function rememberNav(){state.nav={t:curType,p:curProj&&curProj.id,r:curRep&&curR
 function goProjs(k){curType=k;curProj=curRep=null;rememberNav();
   $('#btnBack').style.display = (k===HOME_TYPE)?'none':'';
   $('#barTitle').innerHTML=`<span class="title-ic">${ic(TYPES[k].icon,28)}</span>${esc(TYPES[k].name)}`;
-  const n=state.types[k].length;$('#barSub').textContent=n?n+' folder'+(n>1?'s':''):'Tap + to add a folder';
+  const n=state.types[k].length;$('#barSub').textContent=n?n+(n>1?' mappen':' map'):'Tik op + om een map toe te voegen';
   $('#barAction').style.display='none';
   const g=$('#projGrid');g.innerHTML='';
   state.types[k].forEach(p=>{
     const b=document.createElement('button');b.className='pcard';
     b.innerHTML=`<div class="ic">${ic('folder',30)}</div><div><div class="nm">${esc(p.name)}</div>
-      <div class="ct">${p.reports.length} report${p.reports.length===1?'':'s'}</div></div>`;
+      <div class="ct">${p.reports.length} rapport${p.reports.length===1?'':'en'}</div></div>`;
     b.onclick=()=>goReps(p);g.appendChild(b);
   });
   sortable(g,'.pcard',state.types[k],()=>goProjs(k));
   const a=document.createElement('button');a.className='addcard';a.innerHTML='<span>+</span>';
-  a.onclick=()=>ask('New folder','What is this project called?','e.g. Site A — RW12','',nm=>{
-    if(!nm)return;state.types[k].push({id:uid(),name:nm,reports:[]});save();goProjs(k);toast('Folder created');});
+  a.onclick=()=>ask('Nieuwe map','Hoe heet dit project?','bv. Locatie A — RW12','',nm=>{
+    if(!nm)return;state.types[k].push({id:uid(),name:nm,reports:[]});save();goProjs(k);toast('Map aangemaakt');});
   g.appendChild(a);show('vProj');
 }
 /* press and hold a card, then drag it to a new place */
@@ -390,23 +391,23 @@ function sortable(grid,sel,arr,redraw){
 }
 function goReps(p){curProj=p;curRep=null;rememberNav();
   $('#btnBack').style.display='';$('#barTitle').textContent=p.name;
-  $('#barSub').textContent=p.reports.length?p.reports.length+' report'+(p.reports.length>1?'s':''):'Tap + to add a report';
+  $('#barSub').textContent=p.reports.length?p.reports.length+' rapport'+(p.reports.length>1?'en':''):'Tik op + om een rapport toe te voegen';
   $('#barAction').style.display='';$('#barAction').textContent='•••';
   $('#barAction').onclick=()=>{
-    modal(`<h3>${esc(p.name)}</h3><p class="sh">Folder actions</p>
-      <button class="opt" id="rn"><span class="ic">✏️</span><span>Rename folder</span></button>
-      <button class="opt" id="dl"><span class="ic">${ic('trash')}</span><span>Delete folder<small>removes its ${p.reports.length} report(s)</small></span></button>`);
-    $('#rn').onclick=()=>ask('Rename folder','New name','',p.name,nm=>{if(nm){p.name=nm;save();goReps(p);}});
-    $('#dl').onclick=()=>confirmBox('Delete folder',
-      `"${p.name}" and its ${p.reports.length} report(s) will be removed.`,'Delete folder',
+    modal(`<h3>${esc(p.name)}</h3><p class="sh">Map</p>
+      <button class="opt" id="rn"><span class="ic">✏️</span><span>Map hernoemen</span></button>
+      <button class="opt" id="dl"><span class="ic">${ic('trash')}</span><span>Map verwijderen<small>ook de ${p.reports.length} rapport(en) erin</small></span></button>`);
+    $('#rn').onclick=()=>ask('Map hernoemen','Nieuwe naam','',p.name,nm=>{if(nm){p.name=nm;save();goReps(p);}});
+    $('#dl').onclick=()=>confirmBox('Map verwijderen',
+      `"${p.name}" en de ${p.reports.length} rapport(en) erin worden verwijderd.`,'Map verwijderen',
       ()=>{state.types[curType]=state.types[curType].filter(x=>x.id!==p.id);save();goProjs(curType);});
   };
   const g=$('#repGrid');g.innerHTML='';
   p.reports.forEach(r=>{
     const b=document.createElement('button');b.className='rcard';
     b.innerHTML=`${r.thumb?`<img class="pv" src="${r.thumb}" alt="">`:`<div class="pv empty">${ic('doc',34)}</div>`}
-      <div class="meta"><div class="loc">${esc(r.location||'(no location)')}</div>
-      <div class="dt">${esc(r.date||'')} · ${r.loops.length} row${r.loops.length===1?'':'s'}</div></div>`;
+      <div class="meta"><div class="loc">${esc(r.name||r.location||'(geen locatie)')}</div>
+      <div class="dt">${esc(r.date||'')} · ${r.loops.length} rij${r.loops.length===1?'':'en'}</div></div>`;
     b.onclick=()=>goRep(r);g.appendChild(b);
   });
   sortable(g,'.rcard',p.reports,()=>goReps(p));
@@ -418,11 +419,11 @@ function goReps(p){curProj=p;curRep=null;rememberNav();
   g.appendChild(a);show('vReps');
 }
 function goRep(r){curRep=r;rememberNav();
-  $('#btnBack').style.display='';$('#barTitle').textContent=TYPES[curType].title;$('#barSub').textContent=curProj.name;
+  $('#btnBack').style.display='';$('#barTitle').textContent=r.name||TYPES[curType].title;$('#barSub').textContent=curProj.name;
   $('#barAction').style.display='';$('#barAction').textContent='\u2022\u2022\u2022';
   $('#barAction').onclick=()=>reportMenu(r);
   $('#secTitle').textContent=TYPES[curType].sec;$('#btnAddLoop').textContent=TYPES[curType].add;
-  $('#loopEmpty').innerHTML=`Nothing yet.<br>Tap <b>${TYPES[curType].add}</b> to start.`;
+  $('#loopEmpty').innerHTML=`Nog niets.<br>Tik op <b>${TYPES[curType].add}</b> om te beginnen.`;
   renderReport();show('vRep');
 }
 $('#btnBack').onclick=()=>{ if(curRep){saveThumb().then(()=>goReps(curProj));} else if(curProj){goProjs(curType);} else if(curType!==HOME_TYPE){goProjs(HOME_TYPE);} };
@@ -462,7 +463,7 @@ function renderReport(){
       inp.onblur=hideQuickSoon;
       w.appendChild(inp);
       if(kind==='unit'){
-        const sel=document.createElement('select');sel.setAttribute('aria-label','Unit');
+        const sel=document.createElement('select');sel.setAttribute('aria-label','Eenheid');
         sel.innerHTML=UNITS.map(u=>`<option>${u}</option>`).join('');
         sel.value=lp[k+'U']||'M\u03a9';
         sel.onchange=()=>{lp[k+'U']=sel.value;fit();save();};
@@ -475,15 +476,15 @@ function renderReport(){
     const td=document.createElement('td');
     const rb=document.createElement('div');rb.className='rowbtns';
     const cam=document.createElement('button');cam.className='camrow';cam.innerHTML=ic('camera',17);
-    cam.title='Scan or pick a photo';cam.setAttribute('aria-label','Scan or pick a photo');
+    cam.title='Foto bij deze loop';cam.setAttribute('aria-label','Foto bij deze loop');
     cam.onclick=()=>rowScanMenu(lp);
     rb.appendChild(cam);
     const d=document.createElement('button');d.className='delrow';d.innerHTML=ic('close',15);
     d.onclick=()=>{
       const n=loopPhotoCount(lp);
-      const who=lp.id?lp.id:'this loop';
-      confirmBox('Delete '+who, n?`Its ${n} photo${n>1?'s':''} will be removed too.`:'This row will be removed.',
-        'Delete '+who, ()=>{curRep.loops.splice(i,1);save();renderReport();});};
+      const who=lp.id?lp.id:'Deze loop';
+      confirmBox(who+' verwijderen', n?(n>1?`De ${n} foto’s worden ook verwijderd.`:'De foto wordt ook verwijderd.'):'Deze rij wordt verwijderd.',
+        who+' verwijderen', ()=>{curRep.loops.splice(i,1);save();renderReport();});};
     rb.appendChild(d);td.appendChild(rb);tr.appendChild(td);B.appendChild(tr);
   });
   $('#loopEmpty').style.display=r.loops.length?'none':'';
@@ -505,7 +506,7 @@ function focusNextCell(inp){
 function syncRow(inp,lp){inp.closest('tr').querySelectorAll('input.cin').forEach(x=>{
   if(x.dataset.k in lp){x.value=lp[x.dataset.k]==null?'':lp[x.dataset.k];x.style.fontSize=x.value.length>7?'11px':'';}});}
 
-/* quick bar above the keyboard: Open Circuit / OL */
+/* snelbalk boven het toetsenbord: Open Circuit / OL */
 let qT=null,qInp=null;
 function placeQuick(){const q=$('#qbar');if(!q.classList.contains('on'))return;
   const vv=window.visualViewport;const h=q.offsetHeight;
@@ -536,9 +537,9 @@ function reallyAddLoop(){
 }
 $('#btnAddLoop').onclick=()=>{
   if(curRep.location&&curRep.location.trim()){reallyAddLoop();return;}
-  modal(`<h3>Location is empty</h3><p class="sh">Fill it in now so it is not forgotten when the report goes out</p>
-    <button class="opt even" id="lfill"><span class="ic">${ic('pin')}</span><span>Fill in Location now</span></button>
-    <button class="opt even" id="lskip"><span class="ic">${ic('next')}</span><span>Add the loop anyway</span></button>`);
+  modal(`<h3>Locatie is leeg</h3><p class="sh">Vul hem nu in, zodat hij niet vergeten wordt als het rapport verstuurd wordt</p>
+    <button class="opt even" id="lfill"><span class="ic">${ic('pin')}</span><span>Locatie nu invullen</span></button>
+    <button class="opt even" id="lskip"><span class="ic">${ic('next')}</span><span>Loop toch toevoegen</span></button>`);
   $('#lskip').onclick=()=>{closeModal();reallyAddLoop();};
   $('#lfill').onclick=()=>{closeModal();const l=$('#fLocation');l.focus();l.scrollIntoView({block:'center'});};
 };
@@ -546,16 +547,16 @@ $('#btnAddLoop').onclick=()=>{
 /* camera/photo only: typing happens straight in the table */
 function rowScanMenu(lp){
   const cols=TYPES[curType].cols.filter(c=>c[2]!=='text');
-  const who=lp.id||'this loop';
+  const who=lp.id||'Deze loop';
   const short=l=>l.replace(/\s*[ΩµVA].*$/,'').trim();
-  modal(`<h3>${esc(who)}</h3><p class="sh">Attach a photo to which value?</p>
-    ${cols.map((c,j)=>`<button class="opt" data-j="${j}"><span class="ic">${ic('camera')}</span><span>${esc(short(c[1]))}${lp.ph&&lp.ph[c[0]]?'<small>has a photo \u2014 a new one replaces it</small>':''}</span></button>`).join('')}
-    <button class="opt" id="oc"><span class="ic">${ic('next')}</span><span>${OC}<small>the cable is broken: fills Resistance and Inductance</small></span></button>`);
+  modal(`<h3>${esc(who)}</h3><p class="sh">Bij welke waarde hoort de foto?</p>
+    ${cols.map((c,j)=>`<button class="opt" data-j="${j}"><span class="ic">${ic('camera')}</span><span>${esc(short(c[1]))}${lp.ph&&lp.ph[c[0]]?'<small>heeft al een foto \u2014 een nieuwe vervangt hem</small>':''}</span></button>`).join('')}
+    <button class="opt" id="oc"><span class="ic">${ic('next')}</span><span>${OC}<small>de kabel is onderbroken: vult Lusweerstand en Lusinductie</small></span></button>`);
   document.querySelectorAll('#msheet .opt[data-j]').forEach(b=>b.onclick=()=>{
     const [k,label]=cols[+b.dataset.j];
     // just a photo for the record: no reading, the typed value stays as it is
-    pendCb=data=>{lp.ph=lp.ph||{};lp.ph[k]={name:fileSafe(`${short(label)} \u2014 ${lp.id||'no Loop ID'}`)+'.jpg',data};
-      save();renderReport();toast('Photo attached');};
+    pendCb=data=>{lp.ph=lp.ph||{};lp.ph[k]={name:fileSafe(`${short(label)} \u2014 ${lp.id||'geen Loop ID'}`)+'.jpg',data};
+      save();renderReport();toast('Foto bijgevoegd');};
     closeModal();
     $('#fileIn').value='';$('#fileIn').click();   // opens the camera inside the same tap
   });
@@ -565,28 +566,28 @@ $('#locCam').innerHTML=ic('camera',19);
 $('#locCam').onclick=e=>{
   e.preventDefault();e.stopPropagation();
   const hasPh=!!curRep.photos['Location'];
-  modal(`<h3>Location</h3><p class="sh">Scan or pick a photo</p>
-    <button class="opt" id="a"><span class="ic">${ic('camera')}</span><span>Scan with camera<small>Only what is inside the frame is used</small></span></button>
-    <button class="opt" id="d"><span class="ic">${ic('image')}</span><span>Pick a photo<small>Use a photo from this phone</small></span></button>
-    ${hasPh?`<button class="opt" id="c"><span class="ic">${ic('trash')}</span><span>Remove the attached photo</span></button>`:''}`);
+  modal(`<h3>Locatie</h3><p class="sh">Scannen of foto kiezen</p>
+    <button class="opt" id="a"><span class="ic">${ic('camera')}</span><span>Scannen met camera<small>Alleen wat binnen het kader valt wordt gebruikt</small></span></button>
+    <button class="opt" id="d"><span class="ic">${ic('image')}</span><span>Foto kiezen<small>Een foto van deze telefoon gebruiken</small></span></button>
+    ${hasPh?`<button class="opt" id="c"><span class="ic">${ic('trash')}</span><span>Bijgevoegde foto verwijderen</span></button>`:''}`);
   const fillLoc=(v,u,ph)=>{curRep.location=v;if(ph)curRep.photos['Location']=ph;save();renderReport();};
-  $('#a').onclick=()=>openScanner('Location',false,fillLoc,true);
-  $('#d').onclick=()=>pickFromDevice('Location',false,fillLoc,true);
+  $('#a').onclick=()=>openScanner('Locatie',false,fillLoc,true);
+  $('#d').onclick=()=>pickFromDevice('Locatie',false,fillLoc,true);
   if(hasPh)$('#c').onclick=()=>{delete curRep.photos['Location'];save();renderReport();closeModal();};
 };
 $('#locClip').innerHTML=ic('clip',15);
-/* Notes photo: camera opens straight away, photo is named Note 1, Note 2 … */
+/* Notitie-foto: camera gaat meteen open, foto heet Notitie 1, Notitie 2 … */
 $('#notesCam').innerHTML=ic('camera',19);
 $('#notesCam').onclick=e=>{
   e.preventDefault();e.stopPropagation();
   const r=curRep;
-  const n=1+Math.max(0,...Object.keys(r.photos||{}).map(k=>(/^Note (\d+)$/.exec(k)||[])[1]|0));
-  const name='Note '+n;
+  const n=1+Math.max(0,...Object.keys(r.photos||{}).map(k=>(/^(?:Note|Notitie) (\d+)$/.exec(k)||[])[1]|0));
+  const name='Notitie '+n;
   pendCb=data=>{
     r.photos=r.photos||{};r.photos[name]={name:name+'.jpg',data};
     const t=(r.notes||'').trim();
     r.notes=t?(t.replace(/[,\s]+$/,'')+', '+name):name;
-    save();if(curRep===r)renderReport();toast(name+' attached');};
+    save();if(curRep===r)renderReport();toast(name+' bijgevoegd');};
   $('#fileIn').value='';$('#fileIn').click();   // opens the camera inside the same tap
 };
 const blurOnEnter=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}};
@@ -597,7 +598,7 @@ $('#fLocation').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();
 $('#fNotes').oninput=e=>{curRep.notes=e.target.value;save();};
 $('#fNotes').onchange=e=>{curRep.notes=e.target.value.trim();e.target.value=curRep.notes;save();};
 $('#fNotes').onkeydown=blurOnEnter;
-function showDate(v){const t=$('#fDateTxt');t.textContent=v||'tap to pick';t.classList.toggle('ph',!v);}
+function showDate(v){const t=$('#fDateTxt');t.textContent=v||'tik om te kiezen';t.classList.toggle('ph',!v);}
 $('#fDate').onchange=e=>{curRep.date=e.target.value;showDate(curRep.date);save();};
 $('#fDate').oninput=$('#fDate').onchange;
 
@@ -639,13 +640,13 @@ function modal(h){$('#msheet').innerHTML=h;$('#ov').classList.add('on');setTimeo
 function closeModal(){$('#ov').classList.remove('on','kb');$('#ov').style.bottom='0px';stopCam();}
 $('#ov').onclick=e=>{if(e.target.id==='ov')closeModal();};
 function twoBtn(next){return next
-  ? `<div style="display:flex;gap:10px"><button class="opt prim" id="ok" style="flex:1;margin:0">Save</button>
-       <button class="opt go" id="nx" style="flex:1;margin:0">Next \u2192</button></div>`
-  : `<button class="opt prim" id="ok">Save</button>`;}
+  ? `<div style="display:flex;gap:10px"><button class="opt prim" id="ok" style="flex:1;margin:0">Opslaan</button>
+       <button class="opt go" id="nx" style="flex:1;margin:0">Volgende \u2192</button></div>`
+  : `<button class="opt prim" id="ok">Opslaan</button>`;}
 function confirmBox(title,msg,yesLabel,onYes){
   modal(`<h3>${esc(title)}</h3><p class="sh">${esc(msg)}</p>
     <button class="opt even" id="cyes" style="color:#d2495c"><span class="ic">${ic('trash')}</span><span>${esc(yesLabel)}</span></button>
-    <button class="opt even" id="cno"><span class="ic">${ic('back')}</span><span>Cancel</span></button>`);
+    <button class="opt even" id="cno"><span class="ic">${ic('back')}</span><span>Annuleren</span></button>`);
   $('#cyes').onclick=()=>{closeModal();onYes();};
   $('#cno').onclick=closeModal;
 }
@@ -659,11 +660,11 @@ function ask(t,s,ph,val,cb,next){modal(`<h3>${esc(t)}</h3><p class="sh">${esc(s)
 function askUnit(t,val,unit,cb,next){
   const sel=unit!==null?`<select id="iu">${UNITS.map(u=>`<option ${u===unit?'selected':''}>${u}</option>`).join('')}</select>`:'';
   const quick=unit!==null
-    ? [['OL','over limit \u2014 above the range']]
-    : [['Open Circuit','the cable is broken']];
-  modal(`<h3>${esc(t)}</h3><p class="sh">Enter the value</p>
+    ? [['OL','overload \u2014 boven het bereik']]
+    : [['Open Circuit','de kabel is onderbroken']];
+  modal(`<h3>${esc(t)}</h3><p class="sh">Vul de waarde in</p>
     <div class="cands">${quick.map(q=>`<button class="cand" data-v="${q[0]}" title="${q[1]}">${q[0]}</button>`).join('')}</div>
-    <div class="inrow"><input id="iv" inputmode="decimal" placeholder="value" value="${esc(val||'')}">${sel}</div>
+    <div class="inrow"><input id="iv" inputmode="decimal" placeholder="waarde" value="${esc(val||'')}">${sel}</div>
     ${twoBtn(next)}`);
   document.querySelectorAll('.cand').forEach(b=>b.onclick=()=>{$('#iv').value=b.dataset.v;});
   const i=$('#iv');setTimeout(()=>{i.focus();i.select();},80);
@@ -827,20 +828,20 @@ function cropGuide(src,sw,sh,scaleH){
   return c;}
 
 async function openScanner(title,withUnit,done,textMode,next){
-  modal(`<h3>${esc(title)}</h3><p class="sh">${textMode?'Only what is inside the frame is read':'Hold the frame over the display — it reads by itself'}</p>
+  modal(`<h3>${esc(title)}</h3><p class="sh">${textMode?'Alleen wat binnen het kader valt wordt gelezen':'Houd het kader over het display — het leest vanzelf'}</p>
     <div class="camwrap" id="cw"><video id="vid" playsinline muted autoplay></video>
       <div class="guide"><div class="gbox" id="gb"></div>
-        <div class="live" id="lv"></div><div class="hint" id="hn">fill the frame with the numbers</div></div></div>
+        <div class="live" id="lv"></div><div class="hint" id="hn">vul het kader met de cijfers</div></div></div>
     <button class="shot" id="shot"></button>
     <div style="height:10px"></div>
-    <button class="opt" id="pick"><span class="ic">${ic('image')}</span><span>Use a photo instead</span></button>`);
+    <button class="opt" id="pick"><span class="ic">${ic('image')}</span><span>Liever een foto gebruiken</span></button>`);
   const v=$('#vid');
   try{
     camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},
       width:{ideal:1920},height:{ideal:1080}},audio:false});
     v.srcObject=camStream;await v.play();
   }catch(e){
-    $('#cw').innerHTML='<div style="color:#fff;padding:24px;text-align:center;font-size:13px">Camera not available here.<br>Use the button below to take or pick a photo.</div>';
+    $('#cw').innerHTML='<div style="color:#fff;padding:24px;text-align:center;font-size:13px">Camera hier niet beschikbaar.<br>Gebruik de knop hieronder om een foto te maken of te kiezen.</div>';
     $('#shot').style.display='none';
   }
   const grab=()=>{
@@ -871,7 +872,7 @@ async function openScanner(title,withUnit,done,textMode,next){
         votes.push(val);if(votes.length>7)votes.shift();
         if(val){
           const n=votes.filter(x=>x===val).length;
-          if($('#hn'))$('#hn').textContent=n>1?`steady… ${n}/3`:'fill the frame with the numbers';
+          if($('#hn'))$('#hn').textContent=n>1?`stil houden… ${n}/3`:'vul het kader met de cijfers';
           if(n>=3){if($('#gb'))$('#gb').classList.add('lock');setTimeout(finish,120);camLoop&&cancelAnimationFrame(camLoop);camLoop=null;}
         }
       }catch(e){}
@@ -897,9 +898,9 @@ function toCanvas(src,h){return new Promise(res=>{const im=new Image();im.onload
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c);};im.src=src;});}
 
 async function analyse(title,cropData,fullData,withUnit,done,textMode,next){
-  modal(`<h3>${esc(title)}</h3><p class="sh">Reading the numbers…</p>
+  modal(`<h3>${esc(title)}</h3><p class="sh">Cijfers lezen…</p>
     <div class="shots"><img src="${cropData}" alt=""></div>
-    <div class="bar2"><i id="pb"></i></div><div class="stat" id="st">reading the photo…</div>`);
+    <div class="bar2"><i id="pb"></i></div><div class="stat" id="st">foto lezen…</div>`);
   let segVal='',marked='';
   if(!textMode){
     try{
@@ -907,14 +908,14 @@ async function analyse(title,cropData,fullData,withUnit,done,textMode,next){
       const r=readCanvas(c);
       if(r&&r.text){segVal=r.text;marked=markup(c,r);}
       if($('#pb'))$('#pb').style.width='45%';
-      if($('#st'))$('#st').textContent='double-checking…';
+      if($('#st'))$('#st').textContent='controleren…';
     }catch(e){}
   }
   let raw='';
   try{
     const prep=await contrast(cropData,textMode);
     const o=await Tesseract.recognize(prep,'eng',{logger:m=>{
-      if($('#st')&&m.status)$('#st').textContent=m.status;
+      if($('#st')&&m.status)$('#st').textContent='tekst herkennen…';
       if($('#pb')&&m.progress!=null)$('#pb').style.width=(45+m.progress*55)+'%';}});
     raw=(o.data.text||'').trim();
   }catch(e){}
@@ -922,21 +923,21 @@ async function analyse(title,cropData,fullData,withUnit,done,textMode,next){
   const olSeen=!textMode && /(^|[^A-Z0-9])(OL|0L|DL)([^A-Z0-9]|$)/i.test(raw.replace(/\s+/g,''));
   const best=segVal||(olSeen?'OL':(textMode?raw.split('\n').map(s=>s.trim()).filter(Boolean)[0]||'':(nums[0]||'')));
   const uG=/g\s*[ωo]/i.test(raw)?'GΩ':/k\s*[ωo]/i.test(raw)?'kΩ':'MΩ';
-  modal(`<h3>${esc(title)}</h3><p class="sh">${best?'Check it, then save':'Nothing readable — type it in'}</p>
+  modal(`<h3>${esc(title)}</h3><p class="sh">${best?'Controleer en sla op':'Niets leesbaar — typ het in'}</p>
     <div class="shots"><img src="${cropData}" alt="">${marked?`<img src="${marked}" alt="">`:''}</div>
-    <div class="readout"><div class="big ${best?'':'none'}">${best?esc(best):'not readable'}</div>
-      <div class="tag">${segVal?'read by the 7-segment reader':(best?'read by text recognition':'try again — fill the frame')}</div></div>
+    <div class="readout"><div class="big ${best?'':'none'}">${best?esc(best):'niet leesbaar'}</div>
+      <div class="tag">${segVal?'gelezen door de 7-segmentlezer':(best?'gelezen door tekstherkenning':'probeer opnieuw — vul het kader')}</div></div>
     <div class="cands">${(textMode?[]:[withUnit?'OL':'Open Circuit']).concat(nums).map(n=>`<button class="cand" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>
-    <div class="inrow"><input id="iv" ${textMode?'':'inputmode="decimal"'} value="${esc(best)}" placeholder="value">
+    <div class="inrow"><input id="iv" ${textMode?'':'inputmode="decimal"'} value="${esc(best)}" placeholder="waarde">
       ${withUnit?`<select id="iu">${UNITS.map(u=>`<option ${u===uG?'selected':''}>${u}</option>`).join('')}</select>`:''}</div>
-    <button class="opt go" id="ok">Save + attach photo</button>
-    ${next?`<button class="opt prim" id="nx">Save + next field \u2192</button>`:''}
-    <button class="opt" id="again"><span class="ic">${ic('refresh')}</span><span>Scan again</span></button>`);
+    <button class="opt go" id="ok">Opslaan + foto bijvoegen</button>
+    ${next?`<button class="opt prim" id="nx">Opslaan + volgend veld \u2192</button>`:''}
+    <button class="opt" id="again"><span class="ic">${ic('refresh')}</span><span>Opnieuw scannen</span></button>`);
   document.querySelectorAll('.cand').forEach(b=>b.onclick=()=>{$('#iv').value=b.dataset.v;});
   $('#again').onclick=()=>openScanner(title,withUnit,done,textMode,next);
   const commit=()=>{const v=$('#iv').value.trim(),u=$('#iu')?$('#iu').value:null;
     done(v,u,{name:fileSafe(title)+'.jpg',data:fullData});
-    toast(v?`Saved ${v}${u?' '+u:''}`:'Photo attached');};
+    toast(v?`Opgeslagen: ${v}${u?' '+u:''}`:'Foto bijgevoegd');};
   $('#ok').onclick=()=>{commit();closeModal();};
   if(next)$('#nx').onclick=()=>{commit();next();};
 }
@@ -981,20 +982,20 @@ function buildA4(){
       const u=(kind==='unit'&&lp[k+'U'])?`<span class="u">${esc(lp[k+'U'])}</span>`:'';
       return `<td>${esc(fmt(v))}${u}</td>`;
     }).join('')+'</tr>').join('')
-    : `<tr><td class="none" colspan="${cols.length}">nothing added yet</td></tr>`;
+    : `<tr><td class="none" colspan="${cols.length}">nog niets toegevoegd</td></tr>`;
   const oc=r.loops.filter(lp=>lp.r===OC||lp.l===OC).length;
-  const head=c=>esc(c[1].replace(/^Loop (?=Resistance|Inductance)/,''));
+  const head=c=>esc(c[1]);
   const inner=`<div class="hero">
       <div><div class="k">${esc(curProj.name)} \u00B7 ${esc(T.name)}</div><h1>${esc(T.title)}</h1></div>
-      <div class="dt"><div class="k">Date</div><b>${esc(r.date||'\u2014')}</b></div>
+      <div class="dt"><div class="k">Datum</div><b>${esc(r.date||'\u2014')}</b></div>
     </div>
     <div class="body">
       <div class="cards">
-        <div class="card w"><div class="lab">Location</div><div class="val${r.location?'':' dim'}">${esc(r.location||'not set')}</div></div>
+        <div class="card w"><div class="lab">Locatie</div><div class="val${r.location?'':' dim'}">${esc(r.location||'niet ingevuld')}</div></div>
         <div class="card"><div class="lab">Loops</div><div class="big">${r.loops.length}</div></div>
         <div class="card"><div class="lab">Open circuit</div><div class="big${oc?' red':''}">${oc}</div></div>
       </div>
-      ${r.notes?`<div class="card solo"><div class="lab">Notes</div><div class="val">${esc(r.notes)}</div></div>`:''}
+      ${r.notes?`<div class="card solo"><div class="lab">Notitie</div><div class="val">${esc(r.notes)}</div></div>`:''}
       <div class="tbl"><h2>${esc(T.sec)}</h2>
         <table><thead><tr>${cols.map(c=>`<th>${head(c)}</th>`).join('')}</tr></thead>
         <tbody>${rows}</tbody></table></div>
@@ -1005,7 +1006,8 @@ async function snap(scale,el){el=el||buildA4();
   $('#a4host').innerHTML='';return c;}
 async function saveThumb(){if(!curRep)return;try{curRep.thumb=(await snap(0.45)).toDataURL('image/jpeg',.72);save();}catch(e){}}
 function fileSafe(t){return String(t).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()||'photo';}
-function stem(){return `${(curRep.location||'Report').replace(/[^A-Za-z0-9]+/g,'_')}_${curRep.date||''}`;}
+function stem(){if(curRep.name&&curRep.name.trim())return fileSafe(curRep.name);
+  return `${(curRep.location||'Rapport').replace(/[^A-Za-z0-9]+/g,'_')}_${curRep.date||''}`;}
 function dl(n,u){const a=document.createElement('a');a.download=n;a.href=u;document.body.appendChild(a);a.click();a.remove();}
 function isize(s){return new Promise(r=>{const i=new Image();i.onload=()=>r({w:i.width,h:i.height});i.src=s;});}
 
@@ -1030,8 +1032,8 @@ function prepareShare(){
       }
       kit.ready=true;
       const el=document.getElementById('shStatus');
-      if(el)el.textContent='ready';
-    }catch(e){ kit.err=e.message; const el=document.getElementById('shStatus'); if(el)el.textContent='could not prepare: '+e.message; }
+      if(el)el.textContent='klaar';
+    }catch(e){ kit.err=e.message; const el=document.getElementById('shStatus'); if(el)el.textContent='voorbereiden mislukt: '+e.message; }
   })();
 }
 function downloadFiles(files){
@@ -1039,24 +1041,24 @@ function downloadFiles(files){
     setTimeout(()=>URL.revokeObjectURL(u),8000);},i*400));}
 async function sendOut(which,mode){
   const kit=shareKit;
-  if(!kit||!kit.ready){toast(kit&&kit.err?'Could not prepare: '+kit.err:'Still preparing \u2014 try again in a moment');return;}
+  if(!kit||!kit.ready){toast(kit&&kit.err?'Voorbereiden mislukt: '+kit.err:'Nog bezig met voorbereiden \u2014 probeer het zo opnieuw');return;}
   const files=which==='all'?kit.imgs:[kit[which]];
   closeModal();
-  if(mode==='save'&&which==='pdf'){downloadFiles(files);toast('PDF saved');return;}
+  if(mode==='save'&&which==='pdf'){downloadFiles(files);toast('PDF opgeslagen');return;}
   if(await shareFiles(files,stem())){
-    if(mode==='save')toast(files.length>1?`Choose \u201CSave ${files.length} Images\u201D to put them in Photos`
-                                         :'Choose \u201CSave Image\u201D to put it in Photos');
+    if(mode==='save')toast(files.length>1?`Kies \u201CBewaar ${files.length} afbeeldingen\u201D om ze in Foto\u2019s te zetten`
+                                         :'Kies \u201CBewaar afbeelding\u201D om hem in Foto\u2019s te zetten');
     return;}
   downloadFiles(files);
-  toast(mode==='save'?'Saved to your downloads':'Sharing is not available here \u2014 saved to your downloads instead');
+  toast(mode==='save'?'Opgeslagen in je downloads':'Delen is hier niet mogelijk \u2014 opgeslagen in je downloads');
 }
 function outMenu(mode){
-  const n=allPhotos().length,V=mode==='save'?'Save':'Share';
-  modal(`<h3>${V}</h3><p class="sh" id="shStatus">${shareKit&&shareKit.ready?'ready':'preparing\u2026'}</p>
-    <button class="opt" id="o1"><span class="ic">${ic('image')}</span><span>${V} preview as image</span></button>
-    <button class="opt" id="o2"><span class="ic">${ic('doc')}</span><span>${V} preview as PDF</span></button>
-    <button class="opt" id="o3"><span class="ic">${ic('box')}</span><span>${V} all as images<small>the preview + ${n} photo${n===1?'':'s'}</small></span></button>
-    <button class="opt" id="o0"><span class="ic">${ic('back')}</span><span>Back</span></button>`);
+  const n=allPhotos().length,V=mode==='save'?'Opslaan':'Delen';
+  modal(`<h3>${V}</h3><p class="sh" id="shStatus">${shareKit&&shareKit.ready?'klaar':'voorbereiden\u2026'}</p>
+    <button class="opt" id="o1"><span class="ic">${ic('image')}</span><span>${V} als foto<small>het voorbeeld</small></span></button>
+    <button class="opt" id="o2"><span class="ic">${ic('doc')}</span><span>${V} als PDF<small>het voorbeeld</small></span></button>
+    <button class="opt" id="o3"><span class="ic">${ic('box')}</span><span>${V} alles als foto\u2019s<small>het voorbeeld + ${n===1?'1 foto':n+' foto\u2019s'}</small></span></button>
+    <button class="opt" id="o0"><span class="ic">${ic('back')}</span><span>Terug</span></button>`);
   $('#o1').onclick=()=>sendOut('png',mode);
   $('#o2').onclick=()=>sendOut('pdf',mode);
   $('#o3').onclick=()=>sendOut('all',mode);
@@ -1064,13 +1066,18 @@ function outMenu(mode){
 }
 function reportMenu(r,keep){
   if(!keep||!shareKit)prepareShare();
-  modal(`<h3>Report</h3><p class="sh">${esc(r.location||'(no location)')} \u00B7 ${esc(r.date||'')}</p>
-    <button class="opt even" id="tShare"><span class="ic">${ic('share')}</span><span>Share</span></button>
-    <button class="opt even" id="tDel" style="color:#d2495c"><span class="ic">${ic('trash')}</span><span>Delete</span></button>`);
+  const nm=r.name||r.location||'(geen locatie)';
+  modal(`<h3>${esc(nm)}</h3><p class="sh">${esc(r.date||'')} \u00B7 ${r.loops.length} rij${r.loops.length===1?'':'en'}</p>
+    <button class="opt even" id="tShare"><span class="ic">${ic('share')}</span><span>Delen</span></button>
+    <button class="opt even" id="tRen"><span class="ic">${ic('pen')}</span><span>Bestandsnaam wijzigen</span></button>
+    <button class="opt even" id="tDel" style="color:#d2495c"><span class="ic">${ic('trash')}</span><span>Report verwijderen</span></button>`);
   $('#tShare').onclick=()=>outMenu('share');
-  $('#tDel').onclick=()=>confirmBox('Delete this report',
-    `${esc(r.location||'(no location)')} \u00B7 ${r.loops.length} row${r.loops.length===1?'':'s'} and every photo in it.`,
-    'Delete report',()=>{curProj.reports=curProj.reports.filter(x=>x.id!==r.id);save();goReps(curProj);});
+  // the name is used for the shared files; empty = Locatie + datum as before
+  $('#tRen').onclick=()=>ask('Bestandsnaam wijzigen','Naam van de bestanden bij delen (leeg = locatie + datum)',stem(),r.name||'',nm=>{
+    r.name=nm||'';save();shareKit=null;goRep(r);toast(nm?'Bestandsnaam gewijzigd':'Standaardnaam hersteld');});
+  $('#tDel').onclick=()=>confirmBox('Report verwijderen',
+    `${esc(nm)} \u00B7 ${r.loops.length} rij${r.loops.length===1?'':'en'} en alle foto\u2019s erin.`,
+    'Report verwijderen',()=>{curProj.reports=curProj.reports.filter(x=>x.id!==r.id);save();goReps(curProj);});
 }
 function dataToFile(dataUrl,name,type){
   const b=atob(dataUrl.split(',')[1]),u=new Uint8Array(b.length);
