@@ -80,17 +80,18 @@ table.loops th{font-size:11px;font-weight:700;color:var(--muted);text-align:cent
   line-height:1.3;vertical-align:bottom}
 table.loops th.idc{text-align:left;padding-left:8px}
 table.loops td{padding:0}
-.cellv{background:var(--sun);border-radius:13px;box-shadow:var(--sh-in);min-height:46px;width:100%;border:0;
-  display:flex;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:15px;
-  font-variant-numeric:tabular-nums;padding:8px 6px;cursor:pointer;text-align:center}
+.cellv{background:var(--sun);border-radius:10px;box-shadow:var(--sh-in);height:32px;margin:7px 0;width:100%;border:0;
+  display:flex;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:14px;
+  font-variant-numeric:tabular-nums;padding:0 8px;cursor:pointer;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cellv .u{font-size:10.5px;color:var(--muted);font-weight:600}
-.cellv.idcell{justify-content:flex-start;padding-left:13px;text-align:left}
+.cellv.idcell{justify-content:flex-start;padding-left:11px;text-align:left}
 .cellv.ph{color:#b9c1cd;font-weight:400}
 .cellplus{width:100%;height:32px;margin:7px 0;border:0;border-radius:10px;cursor:pointer;
   background:linear-gradient(180deg,#4d8bff,#2f76f6);color:#fff;font-size:16px;font-weight:400;
   box-shadow:0 4px 10px rgba(47,118,246,.3);display:grid;place-items:center;line-height:1}
 .cellplus:active{transform:translateY(1px)}
-.delrow{width:30px;height:30px;border:0;border-radius:9px;background:var(--sun);box-shadow:var(--sh-out);
+.delrow{width:30px;height:32px;border:0;border-radius:9px;background:var(--sun);box-shadow:var(--sh-out);
   cursor:pointer;color:#d2495c;font-size:14px}
 
 .actions{display:flex;gap:11px;margin:24px 0 10px;flex-wrap:wrap}
@@ -102,7 +103,10 @@ table.loops td{padding:0}
 .pth .x{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:50%;width:21px;height:21px;cursor:pointer;font-size:12px;line-height:1}
 
 /* ---- modal ---- */
-.ov{position:fixed;inset:0;background:rgba(10,16,26,.55);display:none;align-items:flex-end;justify-content:center;z-index:60}
+.ov{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(10,16,26,.55);display:none;
+  align-items:flex-end;justify-content:center;z-index:60}
+.ov.kb{align-items:center}
+.ov.kb .msheet{border-radius:24px;margin:0 10px;max-height:78vh}
 .ov.on{display:flex}
 .msheet{background:#fff;width:100%;max-width:490px;border-radius:26px 26px 0 0;
   padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));max-height:93vh;overflow:auto;animation:up .2s ease}
@@ -303,9 +307,9 @@ function goReps(p){curProj=p;curRep=null;rememberNav();
       <button class="opt" id="rn"><span class="ic">✏️</span><span>Rename folder</span></button>
       <button class="opt" id="dl"><span class="ic">🗑️</span><span>Delete folder<small>removes its ${p.reports.length} report(s)</small></span></button>`);
     $('#rn').onclick=()=>ask('Rename folder','New name','',p.name,nm=>{if(nm){p.name=nm;save();goReps(p);}});
-    $('#dl').onclick=()=>{closeModal();
-      if(!confirm(`Delete folder "${p.name}" and its ${p.reports.length} report(s)?`))return;
-      state.types[curType]=state.types[curType].filter(x=>x.id!==p.id);save();goProjs(curType);};
+    $('#dl').onclick=()=>confirmBox('Delete folder',
+      `"${p.name}" and its ${p.reports.length} report(s) will be removed.`,'Delete folder',
+      ()=>{state.types[curType]=state.types[curType].filter(x=>x.id!==p.id);save();goProjs(curType);});
   };
   const g=$('#repGrid');g.innerHTML='';
   p.reports.forEach(r=>{
@@ -347,7 +351,7 @@ function renderReport(){
         const b=document.createElement('button');
         b.className='cellv'+(kind==='text'?' idcell':'')+(has?'':' ph');
         b.innerHTML=has?esc(v)+(kind==='unit'&&lp[k+'U']?` <span class="u">${lp[k+'U']}</span>`:'')
-                       :(kind==='text'?'tap to type':'—');
+                       :'\u2014';
         b.onclick=()=>cellMenu(lp,k,label,kind,i);
         td.appendChild(b);
       }else{
@@ -362,8 +366,8 @@ function renderReport(){
     d.onclick=()=>{
       const n=loopPhotoCount(lp);
       const who=lp.id?`${TYPES[curType].name} ${lp.id}`:`row ${i+1}`;
-      if(!confirm(`Delete ${who}${n?` and its ${n} photo${n>1?'s':''}`:''}?`))return;
-      curRep.loops.splice(i,1);save();renderReport();};
+      confirmBox('Delete '+who, n?`Its ${n} photo${n>1?'s':''} will be removed too.`:'This row will be removed.',
+        'Delete '+who, ()=>{curRep.loops.splice(i,1);save();renderReport();});};
     td.appendChild(d);tr.appendChild(td);B.appendChild(tr);
   });
   $('#loopEmpty').style.display=r.loops.length?'none':'';
@@ -444,13 +448,29 @@ function renderPhotos(){
 $('#phToggle').onclick=()=>{curRep.photosOpen=!curRep.photosOpen;save();renderPhotos();};
 
 /* ===================== modal helpers ===================== */
-function modal(h){$('#msheet').innerHTML=h;$('#ov').classList.add('on');}
-function closeModal(){$('#ov').classList.remove('on');stopCam();}
+function fitKeyboard(){
+  const vv=window.visualViewport,ov=$('#ov');
+  if(!vv){return;}
+  const kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));
+  ov.style.bottom=kb+'px';
+  ov.classList.toggle('kb',kb>90);
+}
+if(window.visualViewport){visualViewport.addEventListener('resize',fitKeyboard);
+  visualViewport.addEventListener('scroll',fitKeyboard);}
+function modal(h){$('#msheet').innerHTML=h;$('#ov').classList.add('on');setTimeout(fitKeyboard,60);}
+function closeModal(){$('#ov').classList.remove('on','kb');$('#ov').style.bottom='0px';stopCam();}
 $('#ov').onclick=e=>{if(e.target.id==='ov')closeModal();};
 function twoBtn(next){return next
   ? `<div style="display:flex;gap:10px"><button class="opt prim" id="ok" style="flex:1;margin:0">Save</button>
        <button class="opt go" id="nx" style="flex:1;margin:0">Next \u2192</button></div>`
   : `<button class="opt prim" id="ok">Save</button>`;}
+function confirmBox(title,msg,yesLabel,onYes){
+  modal(`<h3>${esc(title)}</h3><p class="sh">${esc(msg)}</p>
+    <button class="opt even" id="cyes" style="color:#d2495c"><span class="ic">\u{1F5D1}\uFE0F</span><span>${esc(yesLabel)}</span></button>
+    <button class="opt even" id="cno"><span class="ic">\u21A9\uFE0E</span><span>Cancel</span></button>`);
+  $('#cyes').onclick=()=>{closeModal();onYes();};
+  $('#cno').onclick=closeModal;
+}
 function ask(t,s,ph,val,cb,next){modal(`<h3>${esc(t)}</h3><p class="sh">${esc(s)}</p>
   <div class="inrow"><input id="iv" placeholder="${esc(ph||'')}" value="${esc(val||'')}"></div>
   ${twoBtn(next)}`);
@@ -460,9 +480,14 @@ function ask(t,s,ph,val,cb,next){modal(`<h3>${esc(t)}</h3><p class="sh">${esc(s)
   if(next)$('#nx').onclick=()=>{cb(i.value.trim());next();};}
 function askUnit(t,val,unit,cb,next){
   const sel=unit!==null?`<select id="iu">${UNITS.map(u=>`<option ${u===unit?'selected':''}>${u}</option>`).join('')}</select>`:'';
+  const quick=unit!==null
+    ? [['OL','over limit \u2014 above the range']]
+    : [['OC','open circuit \u2014 the cable is broken']];
   modal(`<h3>${esc(t)}</h3><p class="sh">Enter the value</p>
+    <div class="cands">${quick.map(q=>`<button class="cand" data-v="${q[0]}" title="${q[1]}">${q[0]}</button>`).join('')}</div>
     <div class="inrow"><input id="iv" inputmode="decimal" placeholder="value" value="${esc(val||'')}">${sel}</div>
     ${twoBtn(next)}`);
+  document.querySelectorAll('.cand').forEach(b=>b.onclick=()=>{$('#iv').value=b.dataset.v;});
   const i=$('#iv');setTimeout(()=>{i.focus();i.select();},80);
   const grab=()=>cb(i.value.trim(),$('#iu')?$('#iu').value:null);
   const go=()=>{grab();closeModal();};
@@ -723,7 +748,7 @@ async function analyse(title,cropData,fullData,withUnit,done,textMode,next){
     <div class="shots"><img src="${cropData}" alt="">${marked?`<img src="${marked}" alt="">`:''}</div>
     <div class="readout"><div class="big ${best?'':'none'}">${best?esc(best):'not readable'}</div>
       <div class="tag">${segVal?'read by the 7-segment reader':(best?'read by text recognition':'try again — fill the frame')}</div></div>
-    <div class="cands">${(withUnit?['OL']:[]).concat(nums).map(n=>`<button class="cand" data-v="${n}">${n}</button>`).join('')}</div>
+    <div class="cands">${(textMode?[]:[withUnit?'OL':'OC']).concat(nums).map(n=>`<button class="cand" data-v="${n}">${n}</button>`).join('')}</div>
     <div class="inrow"><input id="iv" ${textMode?'':'inputmode="decimal"'} value="${esc(best)}" placeholder="value">
       ${withUnit?`<select id="iu">${UNITS.map(u=>`<option ${u===uG?'selected':''}>${u}</option>`).join('')}</select>`:''}</div>
     <button class="opt go" id="ok">Save + attach photo</button>
@@ -819,9 +844,9 @@ function reportMenu(r){
   $('#tShare').onclick=()=>shareReport();
   $('#tPhoto').onclick=()=>savePhotoFlow();
   $('#tPdf').onclick=()=>exportFlow();
-  $('#tDel').onclick=()=>{closeModal();
-    if(!confirm('Delete this report?'))return;
-    curProj.reports=curProj.reports.filter(x=>x.id!==r.id);save();goReps(curProj);};
+  $('#tDel').onclick=()=>confirmBox('Delete this report',
+    `${esc(r.location||'(no location)')} \u00B7 ${r.loops.length} row${r.loops.length===1?'':'s'} and every photo in it.`,
+    'Delete report',()=>{curProj.reports=curProj.reports.filter(x=>x.id!==r.id);save();goReps(curProj);});
 }
 function dataToFile(dataUrl,name,type){
   const b=atob(dataUrl.split(',')[1]),u=new Uint8Array(b.length);
