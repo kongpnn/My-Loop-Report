@@ -329,7 +329,7 @@ function goReps(p){curProj=p;curRep=null;rememberNav();
   $('#barAction').onclick=()=>{
     modal(`<h3>${esc(p.name)}</h3><p class="sh">Folder options</p>
       <button class="opt" id="rn"><span class="ic">✏️</span><span>Rename folder</span></button>
-      <button class="opt" id="dl"><span class="ic">🗑️</span><span>Delete folder<small>removes its ${p.reports.length} report(s)</small></span></button>`);
+      <button class="opt" id="dl"><span class="ic">${ic('trash')}</span><span>Delete folder<small>removes its ${p.reports.length} report(s)</small></span></button>`);
     $('#rn').onclick=()=>ask('Rename folder','New name','',p.name,nm=>{if(nm){p.name=nm;save();goReps(p);}});
     $('#dl').onclick=()=>confirmBox('Delete folder',
       `"${p.name}" and its ${p.reports.length} report(s) will be removed.`,'Delete folder',
@@ -338,7 +338,7 @@ function goReps(p){curProj=p;curRep=null;rememberNav();
   const g=$('#repGrid');g.innerHTML='';
   p.reports.forEach(r=>{
     const b=document.createElement('button');b.className='rcard';
-    b.innerHTML=`${r.thumb?`<img class="pv" src="${r.thumb}" alt="">`:'<div class="pv empty">📄</div>'}
+    b.innerHTML=`${r.thumb?`<img class="pv" src="${r.thumb}" alt="">`:`<div class="pv empty">${ic('doc',34)}</div>`}
       <div class="meta"><div class="loc">${esc(r.location||'(no location)')}</div>
       <div class="dt">${esc(r.date||'')} · ${r.loops.length} row${r.loops.length===1?'':'s'}</div></div>`;
     b.onclick=()=>goRep(r);g.appendChild(b);
@@ -455,7 +455,7 @@ function cellMenu(lp,key,label,kind,idx,next){
 }
 $('#fLocation').onclick=()=>{
   modal(`<h3>Location</h3><p class="sh">How do you want to fill it?</p>
-    <button class="opt" id="a"><span class="ic">📷</span><span>Scan text<small>Only what is inside the frame is read</small></span></button>
+    <button class="opt" id="a"><span class="ic">${ic('camera')}</span><span>Scan text<small>Only what is inside the frame is read</small></span></button>
     <button class="opt" id="d"><span class="ic">${ic('image')}</span><span>Pick a photo<small>Read a picture already on this phone</small></span></button>
     <button class="opt" id="b"><span class="ic">${ic('keyboard')}</span><span>Type it myself</span></button>
     <button class="opt" id="c"><span class="ic">${ic('trash')}</span><span>Clear</span></button>`);
