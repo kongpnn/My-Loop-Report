@@ -1066,10 +1066,8 @@ function reportMenu(r,keep){
   if(!keep||!shareKit)prepareShare();
   modal(`<h3>Report</h3><p class="sh">${esc(r.location||'(no location)')} \u00B7 ${esc(r.date||'')}</p>
     <button class="opt even" id="tShare"><span class="ic">${ic('share')}</span><span>Share</span></button>
-    <button class="opt even" id="tSave"><span class="ic">${ic('doc')}</span><span>Save</span></button>
     <button class="opt even" id="tDel" style="color:#d2495c"><span class="ic">${ic('trash')}</span><span>Delete</span></button>`);
   $('#tShare').onclick=()=>outMenu('share');
-  $('#tSave').onclick=()=>outMenu('save');
   $('#tDel').onclick=()=>confirmBox('Delete this report',
     `${esc(r.location||'(no location)')} \u00B7 ${r.loops.length} row${r.loops.length===1?'':'s'} and every photo in it.`,
     'Delete report',()=>{curProj.reports=curProj.reports.filter(x=>x.id!==r.id);save();goReps(curProj);});
