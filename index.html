@@ -86,9 +86,9 @@ table.loops td{padding:0}
 .cellv .u{font-size:10.5px;color:var(--muted);font-weight:600}
 .cellv.idcell{justify-content:flex-start;padding-left:13px;text-align:left}
 .cellv.ph{color:#b9c1cd;font-weight:400}
-.cellplus{width:100%;min-height:46px;border:0;border-radius:13px;cursor:pointer;
-  background:linear-gradient(180deg,#4d8bff,#2f76f6);color:#fff;font-size:22px;font-weight:300;
-  box-shadow:0 5px 13px rgba(47,118,246,.34);display:grid;place-items:center;line-height:1}
+.cellplus{width:100%;height:32px;margin:7px 0;border:0;border-radius:10px;cursor:pointer;
+  background:linear-gradient(180deg,#4d8bff,#2f76f6);color:#fff;font-size:16px;font-weight:400;
+  box-shadow:0 4px 10px rgba(47,118,246,.3);display:grid;place-items:center;line-height:1}
 .cellplus:active{transform:translateY(1px)}
 .delrow{width:30px;height:30px;border:0;border-radius:9px;background:var(--sun);box-shadow:var(--sh-out);
   cursor:pointer;color:#d2495c;font-size:14px}
@@ -116,6 +116,14 @@ table.loops td{padding:0}
 .opt small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;margin-top:2px}
 .opt.prim{background:linear-gradient(180deg,#4d8bff,#2f76f6);color:#fff;box-shadow:0 6px 16px rgba(47,118,246,.34);justify-content:center}
 .opt.go{background:linear-gradient(180deg,#19bd90,#12a07a);color:#fff;box-shadow:0 6px 16px rgba(18,160,122,.3);justify-content:center}
+.phhead{width:100%;border:0;background:var(--sun);box-shadow:var(--sh-out);border-radius:15px;
+  padding:14px 16px;margin:18px 0 10px;cursor:pointer;display:flex;align-items:center;gap:10px;
+  font-weight:700;font-size:15px}
+.phhead:active{box-shadow:var(--sh-in)}
+.phhead .cv{display:inline-block;transition:transform .18s;font-size:17px;color:var(--muted)}
+.phhead.open .cv{transform:rotate(90deg)}
+.phhead .n{margin-left:auto;font-size:12.5px;color:var(--muted);font-weight:600}
+.opt.even{height:58px;padding:0 18px;margin-bottom:10px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:4px}
 .tile{border:0;background:var(--sun);box-shadow:var(--sh-out);border-radius:18px;cursor:pointer;
   height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
@@ -218,13 +226,10 @@ table.loops td{padding:0}
     <div class="tscroll"><table class="loops"><thead id="loopHead"></thead><tbody id="loopBody"></tbody></table></div>
     <div class="empty-note" id="loopEmpty">Nothing yet.<br>Tap <b>Add Loop</b> to start.</div>
 
-    <div class="actions">
-      <button class="btn btn-soft" id="btnPng">Preview &amp; Save PNG</button>
-      <button class="btn btn-green" id="btnPdf">Export (PDF + photos)</button>
-    </div>
     <div id="photosWrap" style="display:none">
-      <div class="sechead"><h2 style="font-size:15px">Attached photos</h2></div>
-      <div class="pstrip" id="pstrip"></div>
+      <button class="phhead" id="phToggle"><span class="cv">›</span>
+        <span>Attached photos</span><span class="n" id="phCount"></span></button>
+      <div class="pstrip" id="pstrip" hidden></div>
     </div>
   </div>
 </div>
@@ -354,7 +359,11 @@ function renderReport(){
     });
     const td=document.createElement('td');
     const d=document.createElement('button');d.className='delrow';d.textContent='✕';
-    d.onclick=()=>{curRep.loops.splice(i,1);save();renderReport();};
+    d.onclick=()=>{
+      const n=loopPhotoCount(lp);
+      const who=lp.id?`${TYPES[curType].name} ${lp.id}`:`row ${i+1}`;
+      if(!confirm(`Delete ${who}${n?` and its ${n} photo${n>1?'s':''}`:''}?`))return;
+      curRep.loops.splice(i,1);save();renderReport();};
     td.appendChild(d);tr.appendChild(td);B.appendChild(tr);
   });
   $('#loopEmpty').style.display=r.loops.length?'none':'';
@@ -362,24 +371,36 @@ function renderReport(){
 }
 function setPill(sel,val,ph,photo){const e=$(sel);e.textContent=val||ph;e.classList.toggle('ph',!val);
   if(photo){const s=document.createElement('span');s.className='clip';s.textContent='📎';e.appendChild(s);}}
-$('#btnAddLoop').onclick=()=>{curRep.loops.push({id:'',r:'',l:'',i:'',iU:'MΩ'});save();renderReport();
-  setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}),60);};
+function fieldFlow(lp,i,ci){
+  const cols=TYPES[curType].cols;
+  if(ci>=cols.length){closeModal();renderReport();toast('Row complete');return;}
+  const [k,label,kind]=cols[ci];
+  cellMenu(lp,k,label,kind,i,()=>fieldFlow(lp,i,ci+1));
+}
+$('#btnAddLoop').onclick=()=>{
+  const lp={id:'',r:'',l:'',i:'',iU:'MΩ',ph:{}};
+  curRep.loops.push(lp);save();renderReport();
+  setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}),60);
+  fieldFlow(lp,curRep.loops.length-1,0);
+};
 
-function cellMenu(lp,key,label,kind,idx){
+function cellMenu(lp,key,label,kind,idx,next){
   const title=`${label.replace(/\s*[ΩµVA].*$/,'').trim()} — row ${lp.id||idx+1}`;
-  if(kind==='text'){ask(label,'Type it in','e.g. 11',lp[key],v=>{lp[key]=v;save();renderReport();});return;}
+  if(kind==='text'){ask(label,'Type it in','e.g. 11',lp[key],v=>{lp[key]=v;save();renderReport();},next);return;}
   modal(`<h3>${esc(title)}</h3><p class="sh">How do you want to fill it?</p>
     <button class="opt" id="a"><span class="ic">📷</span><span>Scan the meter<small>Hold the frame over the display</small></span></button>
     <button class="opt" id="d"><span class="ic">🖼️</span><span>Pick a photo<small>Read a picture already on this phone</small></span></button>
     <button class="opt" id="b"><span class="ic">⌨️</span><span>Type it myself</span></button>
-    <button class="opt" id="c"><span class="ic">🗑️</span><span>Clear</span></button>`);
-  const pkey=`${lp.id||('row '+(idx+1))} ${label.replace(/\s*[\u03A9\u00B5VA]+\s*H?$/,'').trim()}`.replace(/\s+/g,' ').trim();
-  const fill=(v,u,ph)=>{lp[key]=v;if(u)lp[key+'U']=u;if(ph)curRep.photos[pkey]=ph;save();renderReport();};
-  $('#a').onclick=()=>openScanner(title,kind==='unit',fill);
-  $('#d').onclick=()=>pickFromDevice(title,kind==='unit',fill);
+    <button class="opt" id="c"><span class="ic">🗑️</span><span>Clear</span></button>
+    ${next?`<button class="opt go" id="n"><span class="ic">➡️</span><span>Skip to the next field</span></button>`:''}`);
+  if(next)$('#n').onclick=next;
+  const fill=(v,u,ph)=>{lp[key]=v;if(u)lp[key+'U']=u;
+    if(ph){lp.ph=lp.ph||{};lp.ph[key]=ph;}save();renderReport();};
+  $('#a').onclick=()=>openScanner(title,kind==='unit',fill,false,next);
+  $('#d').onclick=()=>pickFromDevice(title,kind==='unit',fill,false,next);
   $('#b').onclick=()=>askUnit(title,lp[key],kind==='unit'?(lp[key+'U']||'MΩ'):null,(v,u)=>{
-    lp[key]=v;if(u)lp[key+'U']=u;save();renderReport();});
-  $('#c').onclick=()=>{lp[key]='';delete curRep.photos[pkey];save();renderReport();closeModal();};
+    lp[key]=v;if(u)lp[key+'U']=u;save();renderReport();},next);
+  $('#c').onclick=()=>{lp[key]='';if(lp.ph)delete lp.ph[key];save();renderReport();closeModal();};
 }
 $('#fLocation').onclick=()=>{
   modal(`<h3>Location</h3><p class="sh">How do you want to fill it?</p>
@@ -399,29 +420,54 @@ $('#fDate').onclick=()=>{modal(`<h3>Date</h3><p class="sh">Pick the measurement 
   $('#ok').onclick=()=>{curRep.date=$('#dv').value;save();renderReport();closeModal();};};
 $('#fNotes').onclick=()=>ask('Notes','Anything to add?','',curRep.notes,v=>{curRep.notes=v;save();renderReport();});
 
-function renderPhotos(){const keys=Object.keys(curRep.photos||{});
-  $('#photosWrap').style.display=keys.length?'':'none';const s=$('#pstrip');s.innerHTML='';
-  keys.forEach(k=>{const d=document.createElement('div');d.className='pth';
-    d.innerHTML=`<img src="${curRep.photos[k].data}" alt=""><div class="nm">${esc(curRep.photos[k].name)}</div><button class="x">×</button>`;
-    d.querySelector('.x').onclick=()=>{delete curRep.photos[k];save();renderPhotos();};s.appendChild(d);});}
+// every photo of the report: the header ones plus each loop's own
+function allPhotos(){
+  const out=[];
+  Object.keys(curRep.photos||{}).forEach(k=>out.push({name:curRep.photos[k].name,data:curRep.photos[k].data,
+    drop:()=>{delete curRep.photos[k];}}));
+  (curRep.loops||[]).forEach(lp=>{lp.ph=lp.ph||{};
+    Object.keys(lp.ph).forEach(k=>out.push({name:lp.ph[k].name,data:lp.ph[k].data,
+      drop:()=>{delete lp.ph[k];}}));});
+  return out;}
+function loopPhotoCount(lp){return Object.keys(lp.ph||{}).length;}
+function renderPhotos(){
+  const ps=allPhotos();
+  $('#photosWrap').style.display=ps.length?'':'none';
+  $('#phCount').textContent=ps.length;
+  const open=!!curRep.photosOpen;
+  $('#phToggle').classList.toggle('open',open);
+  $('#pstrip').hidden=!open;
+  const s=$('#pstrip');s.innerHTML='';
+  ps.forEach(ph=>{const d=document.createElement('div');d.className='pth';
+    d.innerHTML=`<img src="${ph.data}" alt=""><div class="nm">${esc(ph.name)}</div><button class="x">\u00D7</button>`;
+    d.querySelector('.x').onclick=()=>{ph.drop();save();renderPhotos();};s.appendChild(d);});}
+$('#phToggle').onclick=()=>{curRep.photosOpen=!curRep.photosOpen;save();renderPhotos();};
 
 /* ===================== modal helpers ===================== */
 function modal(h){$('#msheet').innerHTML=h;$('#ov').classList.add('on');}
 function closeModal(){$('#ov').classList.remove('on');stopCam();}
 $('#ov').onclick=e=>{if(e.target.id==='ov')closeModal();};
-function ask(t,s,ph,val,cb){modal(`<h3>${esc(t)}</h3><p class="sh">${esc(s)}</p>
+function twoBtn(next){return next
+  ? `<div style="display:flex;gap:10px"><button class="opt prim" id="ok" style="flex:1;margin:0">Save</button>
+       <button class="opt go" id="nx" style="flex:1;margin:0">Next \u2192</button></div>`
+  : `<button class="opt prim" id="ok">Save</button>`;}
+function ask(t,s,ph,val,cb,next){modal(`<h3>${esc(t)}</h3><p class="sh">${esc(s)}</p>
   <div class="inrow"><input id="iv" placeholder="${esc(ph||'')}" value="${esc(val||'')}"></div>
-  <button class="opt prim" id="ok">Save</button>`);
+  ${twoBtn(next)}`);
   const i=$('#iv');setTimeout(()=>{i.focus();i.select();},80);
-  const go=()=>{cb(i.value.trim());closeModal();};$('#ok').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go();};}
-function askUnit(t,val,unit,cb){
+  const go=()=>{cb(i.value.trim());closeModal();};
+  $('#ok').onclick=go; i.onkeydown=e=>{if(e.key==='Enter')go();};
+  if(next)$('#nx').onclick=()=>{cb(i.value.trim());next();};}
+function askUnit(t,val,unit,cb,next){
   const sel=unit!==null?`<select id="iu">${UNITS.map(u=>`<option ${u===unit?'selected':''}>${u}</option>`).join('')}</select>`:'';
   modal(`<h3>${esc(t)}</h3><p class="sh">Enter the value</p>
     <div class="inrow"><input id="iv" inputmode="decimal" placeholder="value" value="${esc(val||'')}">${sel}</div>
-    <button class="opt prim" id="ok">Save</button>`);
+    ${twoBtn(next)}`);
   const i=$('#iv');setTimeout(()=>{i.focus();i.select();},80);
-  const go=()=>{cb(i.value.trim(),$('#iu')?$('#iu').value:null);closeModal();};
-  $('#ok').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go();};}
+  const grab=()=>cb(i.value.trim(),$('#iu')?$('#iu').value:null);
+  const go=()=>{grab();closeModal();};
+  $('#ok').onclick=go; i.onkeydown=e=>{if(e.key==='Enter')go();};
+  if(next)$('#nx').onclick=()=>{grab();next();};}
 
 /* ===================== seven-segment reader ===================== */
 const SEGMAP={'1111110':'0','0110000':'1','1101101':'2','1111001':'3','0110011':'4',
@@ -577,7 +623,7 @@ function cropGuide(src,sw,sh,scaleH){
   c.getContext('2d').drawImage(src,cx,cy,cw,ch,0,0,c.width,c.height);
   return c;}
 
-async function openScanner(title,withUnit,done,textMode){
+async function openScanner(title,withUnit,done,textMode,next){
   modal(`<h3>${esc(title)}</h3><p class="sh">${textMode?'Only what is inside the frame is read':'Hold the frame over the display — it reads by itself'}</p>
     <div class="camwrap" id="cw"><video id="vid" playsinline muted autoplay></video>
       <div class="guide"><div class="gbox" id="gb"></div>
@@ -602,10 +648,10 @@ async function openScanner(title,withUnit,done,textMode){
     const full=grab();
     const crop=cropGuide(full,full.width,full.height,null);
     stopCam();
-    analyse(title,crop.toDataURL('image/jpeg',.92),full.toDataURL('image/jpeg',.85),withUnit,done,textMode);
+    analyse(title,crop.toDataURL('image/jpeg',.92),full.toDataURL('image/jpeg',.85),withUnit,done,textMode,next);
   };
   $('#shot').onclick=finish;
-  $('#pick').onclick=()=>{stopCam();pendCb=f=>analyse(title,f,f,withUnit,done,textMode);
+  $('#pick').onclick=()=>{stopCam();pendCb=f=>analyse(title,f,f,withUnit,done,textMode,next);
     $('#fileIn').value='';$('#fileIn').click();};
 
   if(!textMode && camStream){
@@ -634,8 +680,8 @@ let pendCb=null;
 const onPick=async e=>{const f=e.target.files&&e.target.files[0];if(!f||!pendCb)return;
   pendCb(await shrink(f,1600));pendCb=null;};
 $('#fileIn').onchange=onPick; $('#fileLib').onchange=onPick;
-function pickFromDevice(title,withUnit,done,textMode){
-  pendCb=f=>analyse(title,f,f,withUnit,done,textMode);
+function pickFromDevice(title,withUnit,done,textMode,next){
+  pendCb=f=>analyse(title,f,f,withUnit,done,textMode,next);
   $('#fileLib').value='';$('#fileLib').click();}
 function shrink(file,max){return new Promise(res=>{const fr=new FileReader();
   fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height));
@@ -647,7 +693,7 @@ function toCanvas(src,h){return new Promise(res=>{const im=new Image();im.onload
   c.width=Math.max(40,Math.round(im.width*s));c.height=Math.round(im.height*s);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c);};im.src=src;});}
 
-async function analyse(title,cropData,fullData,withUnit,done,textMode){
+async function analyse(title,cropData,fullData,withUnit,done,textMode,next){
   modal(`<h3>${esc(title)}</h3><p class="sh">Reading what was inside the frame…</p>
     <div class="shots"><img src="${cropData}" alt=""></div>
     <div class="bar2"><i id="pb"></i></div><div class="stat" id="st">analysing…</div>`);
@@ -681,12 +727,15 @@ async function analyse(title,cropData,fullData,withUnit,done,textMode){
     <div class="inrow"><input id="iv" ${textMode?'':'inputmode="decimal"'} value="${esc(best)}" placeholder="value">
       ${withUnit?`<select id="iu">${UNITS.map(u=>`<option ${u===uG?'selected':''}>${u}</option>`).join('')}</select>`:''}</div>
     <button class="opt go" id="ok">Save + attach photo</button>
+    ${next?`<button class="opt prim" id="nx">Save + next field \u2192</button>`:''}
     <button class="opt" id="again"><span class="ic">🔄</span><span>Scan again</span></button>`);
   document.querySelectorAll('.cand').forEach(b=>b.onclick=()=>{$('#iv').value=b.dataset.v;});
-  $('#again').onclick=()=>openScanner(title,withUnit,done,textMode);
-  $('#ok').onclick=()=>{const v=$('#iv').value.trim(),u=$('#iu')?$('#iu').value:null;
+  $('#again').onclick=()=>openScanner(title,withUnit,done,textMode,next);
+  const commit=()=>{const v=$('#iv').value.trim(),u=$('#iu')?$('#iu').value:null;
     done(v,u,{name:fileSafe(title)+'.jpg',data:fullData});
-    closeModal();toast(v?`Saved ${v}${u?' '+u:''}`:'Photo attached');};
+    toast(v?`Saved ${v}${u?' '+u:''}`:'Photo attached');};
+  $('#ok').onclick=()=>{commit();closeModal();};
+  if(next)$('#nx').onclick=()=>{commit();next();};
 }
 function markup(cv,r){
   const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;
@@ -763,15 +812,13 @@ function isize(s){return new Promise(r=>{const i=new Image();i.onload=()=>r({w:i
 
 function reportMenu(r){
   modal(`<h3>Report</h3><p class="sh">${esc(r.location||'(no location)')} \u00B7 ${esc(r.date||'')}</p>
-    <div class="tiles">
-      <button class="tile" id="tShare"><span class="ic">\u{1F4E4}</span>Share</button>
-      <button class="tile" id="tPhoto"><span class="ic">\u{1F5BC}\uFE0F</span>Save as Photo</button>
-      <button class="tile" id="tPdf"><span class="ic">\u{1F4C4}</span>Save as PDF</button>
-      <button class="tile danger" id="tDel"><span class="ic">\u{1F5D1}\uFE0F</span>Delete</button>
-    </div>`);
+    <button class="opt even" id="tShare"><span class="ic">\u{1F4E4}</span><span>Share</span></button>
+    <button class="opt even" id="tPhoto"><span class="ic">\u{1F5BC}\uFE0F</span><span>Save as Photo</span></button>
+    <button class="opt even" id="tPdf"><span class="ic">\u{1F4C4}</span><span>Save as PDF</span></button>
+    <button class="opt even" id="tDel" style="color:#d2495c"><span class="ic">\u{1F5D1}\uFE0F</span><span>Delete</span></button>`);
   $('#tShare').onclick=()=>shareReport();
-  $('#tPhoto').onclick=()=>$('#btnPng').onclick();
-  $('#tPdf').onclick=()=>$('#btnPdf').onclick();
+  $('#tPhoto').onclick=()=>savePhotoFlow();
+  $('#tPdf').onclick=()=>exportFlow();
   $('#tDel').onclick=()=>{closeModal();
     if(!confirm('Delete this report?'))return;
     curProj.reports=curProj.reports.filter(x=>x.id!==r.id);save();goReps(curProj);};
@@ -795,14 +842,13 @@ async function shareReport(){
     const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:'mm',format:'a4'});
     pdf.addImage(c.toDataURL('image/jpeg',.93),'JPEG',0,0,210,297);
     const files=[new File([pdf.output('blob')],stem()+'.pdf',{type:'application/pdf'})];
-    const keys=Object.keys(curRep.photos||{});
-    for(const k of keys) files.push(dataToFile(curRep.photos[k].data,curRep.photos[k].name,'image/jpeg'));
+    for(const ph of allPhotos()) files.push(dataToFile(ph.data,ph.name,'image/jpeg'));
     closeModal();
     if(await shareFiles(files,stem())) return;
     toast('Sharing is not available here \u2014 use Export instead');
   }catch(e){closeModal();toast('Could not share: '+e.message);}
 }
-$('#btnPng').onclick=async()=>{
+async function savePhotoFlow(){
   modal(`<h3>Preview</h3><p class="sh">Rendering the page…</p><div class="bar2"><i style="width:60%"></i></div>`);
   const c=await snap(2),url=c.toDataURL('image/png');
   curRep.thumb=(await snap(0.45)).toDataURL('image/jpeg',.72);save();
@@ -817,14 +863,14 @@ $('#btnPng').onclick=async()=>{
     dl(stem()+'.png',url);toast('PNG saved to your downloads');};
   $('#no').onclick=closeModal;
 };
-$('#btnPdf').onclick=async()=>{
+async function exportFlow(){
   modal(`<h3>Export</h3><p class="sh">Rendering the report…</p><div class="bar2"><i style="width:60%"></i></div>`);
   const c=await snap(2),url=c.toDataURL('image/png');
-  const keys=Object.keys(curRep.photos||{});
+  const ps=allPhotos(),keys=ps;
   curRep.thumb=(await snap(0.45)).toDataURL('image/jpeg',.72);save();
-  const shots=keys.map(k=>`<div style="margin-top:12px">
-      <div style="font-size:11px;font-weight:700;color:var(--muted);margin:0 0 5px 2px">${esc(curRep.photos[k].name)}</div>
-      <img src="${curRep.photos[k].data}" style="width:100%;display:block;border-radius:10px;border:1px solid var(--line)">
+  const shots=ps.map(ph=>`<div style="margin-top:12px">
+      <div style="font-size:11px;font-weight:700;color:var(--muted);margin:0 0 5px 2px">${esc(ph.name)}</div>
+      <img src="${ph.data}" style="width:100%;display:block;border-radius:10px;border:1px solid var(--line)">
     </div>`).join('');
   modal(`<h3>Export</h3><p class="sh">A folder named <b>${esc(stem())}</b> with the PDF, the preview and ${keys.length} photo${keys.length===1?'':'s'}</p>
     <div class="prevbox"><img src="${url}" alt="">${shots}</div>
@@ -842,10 +888,10 @@ $('#btnPdf').onclick=async()=>{
       folder.file(stem()+'.pdf', makePdf().output('blob'));
       folder.file(stem()+' preview.png', url.split(',')[1], {base64:true});
       const used={};
-      for(const k of keys){
-        let n=curRep.photos[k].name;
+      for(const ph of ps){
+        let n=ph.name;
         if(used[n]){used[n]++;n=n.replace(/\.jpg$/,'')+' ('+used[n]+').jpg';}else used[n]=1;
-        folder.file(n, curRep.photos[k].data.split(',')[1], {base64:true});
+        folder.file(n, ph.data.split(',')[1], {base64:true});
       }
       const blob=await zip.generateAsync({type:'blob'});
       const u=URL.createObjectURL(blob);
